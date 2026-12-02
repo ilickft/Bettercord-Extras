@@ -27263,11 +27263,11 @@
         useLanguage();
         achEnsureCatalog();
         React.useEffect(() => { achSyncAccount(); }, []);
+        const [cat, setCat] = React.useState("all");
+        const [query, setQuery] = React.useState("");
         const ui = reviewUI();
         const th = achThemed();
         if (!React || !RN) return null;
-        const [cat, setCat] = React.useState("all");
-        const [query, setQuery] = React.useState("");
         const on = enabled("achievements");
         const unlockedCount = achUnlockedCount(), totalCount = achList.length;
         const pct = totalCount ? Math.round((unlockedCount / totalCount) * 100) : 0;
@@ -27360,12 +27360,12 @@
         useSettings("achievements");
         useAchievementsState();
         const th = achThemed();
+        const [open, setOpen] = React.useState(false);
         if (!enabled("achievements") || !settings.achievementsProfilePill || !React || !RN) return null;
         achEnsureCatalog();
         const me = currentUser(), myId = me && me.id;
         const targetId = props && (props.userId || (props.user && props.user.id) || (props.displayProfile && props.displayProfile.userId));
         if (myId && targetId && String(myId) !== String(targetId)) return null;
-        const [open, setOpen] = React.useState(false);
         const unlockedCount = achUnlockedCount(), totalCount = achList.length;
         const pct = totalCount ? Math.round((unlockedCount / totalCount) * 100) : 0;
         const Btn = RN.TouchableOpacity || RN.Pressable || RN.View;
