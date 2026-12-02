@@ -1,4 +1,4 @@
-# Bettercord Extras Patches (`v0.0.6`)
+# Bettercord Extras Patches (`v0.0.7`)
 
 Total patches: **155** — target app: `com.discord` (Discord Android `352.17`).
 
