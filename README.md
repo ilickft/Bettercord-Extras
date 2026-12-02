@@ -80,7 +80,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 | :--- | :--- |
 | **Bytecode & Contract Audit** | `scripts/hbc/signature_audit.py` verifies all 147 runtime contract targets (342 module/export pairs) and 19 critical deep symbols directly against the stock Discord `352.17` HBC98 bundle. |
 | **Static & UI Render Audit** | `scripts/hbc/runtime_audit.cjs --built` checks AST scope, Rules of Hooks, Hermes HBC98 compilation, and renders every Bettercord settings screen cleanly in Node. |
-| **APK Patch & Linkage Audit** | `scripts/verify_apk.py` patches the unmodified Discord `352.17` `.apkm` with Morphe CLI (all 154 patches), verifies DEX linkage (`check_mpp_dex_linkage`), `VerifyApkKt`, and `MorpheSig1` Ed25519 signature. |
+| **APK Patch & Linkage Audit** | `scripts/verify_apk.py` patches the unmodified Discord `352.17` `.apkm` with Morphe CLI (all 155 patches), verifies DEX linkage (`check_mpp_dex_linkage`), `VerifyApkKt`, and `MorpheSig1` Ed25519 signature. |
 | **Live Device Smoke Test** | `scripts/device_probe.py` installs and cold-boots the patched `com.discord.bettercord` APK on Android over ADB and checks for clean launch with 0 JS/native crashes in `logcat`. Interactive user-only actions (live voice calls, real DM sends, screenshare capture prompts, Quest/Badge heartbeats) are marked manual-only and are not faked. |
 
 ---
