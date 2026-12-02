@@ -4,13 +4,13 @@
 
 # Bettercord
 
-**154 offline-first patches, QoL tools, Quest Studio, Rich Presence Studio, Custom Branding, and privacy guards for Discord on Android.**  
+**155 offline-first patches, QoL tools, Quest Studio, Rich Presence Studio, Custom Branding, and privacy guards for Discord on Android.**  
 Built for **[Morphe](https://morphe.software)** (Morphe Manager & Morphe CLI) and cryptographically signed with **`MorpheSig1` (Ed25519)**.  
 Maintained by **[@ilickft](https://github.com/ilickft)** · Forked from **[Kevz-ozz/Bettercord-Patches](https://github.com/Kevz-ozz/Bettercord-Patches)**
 
 [![Release](https://img.shields.io/github/v/release/ilickft/Bettercord-Extras?style=flat-square&color=6366f1&label=Release)](https://github.com/ilickft/Bettercord-Extras/releases/latest)
 [![Discord Target](https://img.shields.io/badge/Discord-352.17%20Stable-5865F2?style=flat-square&logo=discord&logoColor=white)](https://github.com/ilickft/Bettercord-Extras/releases/latest)
-[![Patches](https://img.shields.io/badge/Morphe%20Patches-154-10b981?style=flat-square)](PATCHES.md)
+[![Patches](https://img.shields.io/badge/Morphe%20Patches-155-10b981?style=flat-square)](PATCHES.md)
 [![Signed](https://img.shields.io/badge/MorpheSig1-Ed25519%20Signed-0ea5e9?style=flat-square)](morphe-signing.pub)
 [![Support Kevz-ozz](https://img.shields.io/badge/Support-Kevz--ozz-6366f1?style=flat-square&logo=github&logoColor=white)](https://github.com/Kevz-ozz/Bettercord-Patches)
 [![Build](https://img.shields.io/github/actions/workflow/status/ilickft/Bettercord-Extras/build.yml?branch=main&style=flat-square&label=CI)](https://github.com/ilickft/Bettercord-Extras/actions)
@@ -24,7 +24,7 @@ Maintained by **[@ilickft](https://github.com/ilickft)** · Forked from **[Kevz-
 
 <br/>
 
-[**Browse All 154 Patches (`PATCHES.md`)**](PATCHES.md) &nbsp;·&nbsp; [**Download Latest `.mpp`**](https://github.com/ilickft/Bettercord-Extras/releases/latest) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Support Kevz-ozz**](https://github.com/Kevz-ozz/Bettercord-Patches)
+[**Browse All 155 Patches (`PATCHES.md`)**](PATCHES.md) &nbsp;·&nbsp; [**Download Latest `.mpp`**](https://github.com/ilickft/Bettercord-Extras/releases/latest) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Support Kevz-ozz**](https://github.com/Kevz-ozz/Bettercord-Patches)
 
 </div>
 
@@ -39,7 +39,7 @@ Maintained by **[@ilickft](https://github.com/ilickft)** · Forked from **[Kevz-
      ```text
      https://github.com/ilickft/Bettercord-Extras
      ```
-   - **Local `.mpp` File:** Grab `patches-0.0.3.mpp` from [Releases](https://github.com/ilickft/Bettercord-Extras/releases/latest) and pick it under **Sources → + → Local**.
+   - **Local `.mpp` File:** Grab `patches-0.0.6.mpp` from [Releases](https://github.com/ilickft/Bettercord-Extras/releases/latest) and pick it under **Sources → + → Local**.
 3. Pick the unmodified **Discord `352.17 - Stable`** (`352017`) `.apkm` from APKMirror in Morphe Manager.
 4. *(Optional)* Enable **Custom branding** to install Bettercord side-by-side next to stock Discord as `com.discord.bettercord` with your own name, icon, fit mode, and notification color.
 5. Patch, install, and open **Discord Settings → Bettercord → Bettercord Hub** to turn on what you want. Every feature starts **off** by default.
@@ -55,7 +55,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 
 | Tier | What It Means | Patches |
 | :--- | :--- | :--- |
-| **Safe** | Local UI, QoL, appearance, voice comfort, or privacy guards that do not spoof Discord state or automate API calls. | All remaining 141 patches (composer counter, persistent drafts, AMOLED preset, quiet hours, share as quote, volume boost, privacy guards, etc.) |
+| **Safe** | Local UI, QoL, appearance, voice comfort, or privacy guards that do not spoof Discord state or automate API calls. | All remaining 142 patches (composer counter, persistent drafts, AMOLED preset, quiet hours, share as quote, volume boost, privacy guards, etc.) |
 | **Client-Only** | Unlocks client UI controls locally or uses a local fallback; Discord's servers may still enforce Nitro/entitlement limits. | `Unlock 1080p/60fps streaming`, `Unlock soundboard sounds`, `Unlock Spotify free features`, `Unlock Nitro themes`, `Unlock app icons`, `Send Nitro stickers and emojis as links`, `Force Krisp fullband noise cancellation` |
 | **Account Risk** | Spoofs client/gateway state, automates heartbeats, creates rapid extra API calls, or permanently deletes channels without confirmation. Requires an in-app confirmation before turning on. | `Complete badges automatically`, `Complete Quests automatically`, `Platform spoof`, `Delete without a trace`, `Edit without "(edited)"`, `Fast delete channels` |
 
@@ -95,7 +95,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 | **Disable advertising identifiers** | Reading your Android Google Advertising ID |
 | **Disable install attribution** | AppsFlyer install and session tracking |
 
-See **[PATCHES.md](PATCHES.md)** for the complete auto-generated table of all 154 patches with risk tiers and descriptions.
+See **[PATCHES.md](PATCHES.md)** for the complete auto-generated table of all 155 patches with risk tiers and descriptions.
 
 ---
 

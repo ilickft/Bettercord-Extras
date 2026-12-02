@@ -1,3 +1,14 @@
+## [0.0.6](https://github.com/ilickft/Bettercord-Extras/compare/v0.0.5...v0.0.6) (2026-12-02)
+
+### ✨ New Features
+
+* **Discord:** Add `Discord Achievements` patch with 430 local achievements, profile shortcut pill, unlock sounds and toasts, and optional About Me bio progress sync
+
+### 🐛 Bug Fixes
+
+* **Discord - Hide Nitro and Shop upsells:** Fixed emoji picker crash when opening expressions with upsells hidden ([#8](https://github.com/Kevz-ozz/Bettercord-Patches/issues/8))
+* **Discord - Message highlights:** Fixed left gutter bar drawing across avatars instead of 2–8 dp ([#9](https://github.com/Kevz-ozz/Bettercord-Patches/issues/9))
+
 ## [0.0.5](https://github.com/Kevz-ozz/Bettercord-Patches/compare/v0.0.4...v0.0.5) (2026-11-29)
 
 ### 🐛 Bug Fixes

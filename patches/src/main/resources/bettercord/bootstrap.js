@@ -155,7 +155,7 @@
     if (features.quests) selectModules([584, 7808, 9603, 10131, 14980, 15015]);
     if (features.creationDate) selectModules([4945, 14465, 17772]);
     if (features.customRPC) selectModules([584, 4831, 4877, 4945, 5744]);
-    const revision = "0.0.5";
+    const revision = "0.0.6";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "352.17";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
