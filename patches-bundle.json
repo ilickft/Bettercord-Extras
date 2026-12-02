@@ -1,9 +1,9 @@
 {
-  "created_at": "2026-12-02T00:41:48",
-  "description": "### \u2728 New Features\n\n* **Discord:** Add `Discord Achievements` patch with 430 local achievements, profile shortcut pill, unlock sounds and toasts, and optional About Me bio progress sync\n\n### \ud83d\udc1b Bug Fixes\n\n* **Discord - Hide Nitro and Shop upsells:** Fixed emoji picker crash when opening expressions with upsells hidden ([#8](https://github.com/Kevz-ozz/Bettercord-Patches/issues/8))\n* **Discord - Message highlights:** Fixed left gutter bar drawing across avatars instead of 2\u20138 dp ([#9](https://github.com/Kevz-ozz/Bettercord-Patches/issues/9))\n",
-  "download_url": "https://github.com/ilickft/Bettercord-Extras/releases/download/v0.0.6/patches-0.0.6.mpp",
-  "page_url": "https://github.com/ilickft/Bettercord-Extras/releases/tag/v0.0.6",
+  "created_at": "2026-12-02T10:32:00",
+  "description": "### \ud83d\udc1b Bug Fixes\n\n* **Discord - Hide Nitro and Shop upsells:** Fixed callable noop fallback when upsell modules return void\n* **Discord - Discord Achievements:** Fixed progress cards, search bar, chips, and profile pill not using Discord's font\n\n### \ud83d\udd27 Improvements\n\n* **Discord - Branding & Hub:** Renamed user-facing branding to Bettercord Extras and updated the About hero and bundle icon\n",
+  "download_url": "https://github.com/ilickft/Bettercord-Extras/releases/download/v0.0.7/patches-0.0.7.mpp",
+  "page_url": "https://github.com/ilickft/Bettercord-Extras/releases/tag/v0.0.7",
   "public_key": "skX92XovpViAq31FZu4BURhbIz4d8rBxvGm8xK5mJjw=",
   "signature_download_url": "",
-  "version": "0.0.6"
+  "version": "0.0.7"
 }

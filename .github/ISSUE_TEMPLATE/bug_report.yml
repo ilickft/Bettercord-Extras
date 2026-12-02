@@ -8,7 +8,7 @@ body:
     attributes:
       label: Versions
       description: Bettercord Extras bundle version, Discord target version, Morphe Manager version, and Android version.
-      placeholder: "Bettercord Extras 0.0.6 · Discord 352.17 · Morphe Manager 2.9.0 · Android 15"
+      placeholder: "Bettercord Extras 0.0.7 · Discord 352.17 · Morphe Manager 2.9.0 · Android 15"
     validations:
       required: true
   - type: input

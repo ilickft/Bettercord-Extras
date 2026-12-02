@@ -39,12 +39,12 @@ Maintained by **[@ilickft](https://github.com/ilickft)** · Forked from **[Kevz-
      ```text
      https://github.com/ilickft/Bettercord-Extras
      ```
-   - **Local `.mpp` File:** Grab `patches-0.0.6.mpp` from [Releases](https://github.com/ilickft/Bettercord-Extras/releases/latest) and pick it under **Sources → + → Local**.
+   - **Local `.mpp` File:** Grab `patches-0.0.7.mpp` from [Releases](https://github.com/ilickft/Bettercord-Extras/releases/latest) and pick it under **Sources → + → Local**.
 3. Pick the unmodified **Discord `352.17 - Stable`** (`352017`) `.apkm` from APKMirror in Morphe Manager.
 4. *(Optional)* Enable **Custom branding** to install Bettercord Extras side-by-side next to stock Discord as `com.discord.bettercord` with your own name, icon, fit mode, and notification color.
 5. Patch, install, and open **Discord Settings → Bettercord Extras → Bettercord Extras Hub** to turn on what you want. Every feature starts **off** by default.
 
-> **Bundle Signature (`MorpheSig1`):** Official releases are signed with Ed25519 (public key in [`morphe-signing.pub`](morphe-signing.pub), fingerprint `012b d0c1 2686 9d44`).  
+> **Bundle Signature (`MorpheSig1`):** Official releases are signed with Ed25519 (public key in [`morphe-signing.pub`](morphe-signing.pub), fingerprint `18d9 5cb7 4a93 680f`).  
 > **Keystore Note:** Patched APKs are signed with your own Morphe keystore. Installing directly over `com.discord` requires uninstalling stock Discord first unless you enable **Custom branding**.
 
 ---

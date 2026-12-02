@@ -1,3 +1,14 @@
+## [0.0.7](https://github.com/ilickft/Bettercord-Extras/compare/v0.0.6...v0.0.7) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* **Discord - Hide Nitro and Shop upsells:** Fixed callable noop fallback when upsell modules return void
+* **Discord - Discord Achievements:** Fixed progress cards, search bar, chips, and profile pill not using Discord's font
+
+### 🔧 Improvements
+
+* **Discord - Branding & Hub:** Renamed user-facing branding to Bettercord Extras and updated the About hero and bundle icon
+
 ## [0.0.6](https://github.com/ilickft/Bettercord-Extras/compare/v0.0.5...v0.0.6) (2026-12-02)
 
 ### ✨ New Features
