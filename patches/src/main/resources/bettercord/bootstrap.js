@@ -26785,6 +26785,10 @@
     function achConfirmBioSync(onConfirm) {
         const title = tr("Add achievements to bio?");
         const msg = tr("This appends your achievement progress at the bottom of your Discord About Me bio. If your bio exceeds 190 characters, text at the bottom will be trimmed. Your original bio is saved locally so you can restore it anytime.");
+        const ui = reviewUI();
+        if (ui.alerts && typeof ui.alerts.show === "function") {
+            try { ui.alerts.show({title, body:msg, confirmText:tr("Enable"), cancelText:tr("Cancel"), onConfirm}); return; } catch (_) { void _; }
+        }
         if (RN && RN.Alert && typeof RN.Alert.alert === "function") {
             RN.Alert.alert(title, msg, [
                 {text:tr("Cancel"), style:"cancel"},
@@ -27268,6 +27272,9 @@
             return () => achState.listeners.delete(fn);
         }, []);
     }
+    function achText(Text, value, variant, color, fallback, extra) {
+        return Text ? el(Text, Object.assign({variant, color}, extra), value) : el(RN.Text, Object.assign({style:fallback}, extra), value);
+    }
     function AchievementsExplorerBody(props) {
         useSettings("achievements");
         useAchievementsState();
@@ -27279,6 +27286,7 @@
         const ui = reviewUI();
         const th = achThemed();
         if (!React || !RN) return null;
+        const Text = inspectedExport(5266, "Text"), SearchField = inspectedExport(7177, "SearchBar");
         const on = enabled("achievements");
         const unlockedCount = achUnlockedCount(), totalCount = achList.length;
         const pct = totalCount ? Math.round((unlockedCount / totalCount) * 100) : 0;
@@ -27305,13 +27313,18 @@
             return true;
         });
         const Btn = RN.TouchableOpacity || RN.Pressable || RN.View;
+        const searchLabel = tr("Search achievements…");
+        const searchProps = {key:"search", placeholder:searchLabel, accessibilityLabel:searchLabel, value:query,
+            onChange:t => setQuery(String(t == null ? "" : t)), autoCorrect:false, autoCapitalize:"none", returnKeyType:"search"};
         return el(RN.ScrollView, {style:[{flex:1}, th.bg], contentContainerStyle:{padding:16, paddingBottom:40, gap:14}},
             !on ? offCard("status", bcIcon(9340, "TrophyIcon"), "achievements") : null,
             el(RN.View, {key:"card", style:[th.card, {borderRadius:14, borderWidth:1, padding:16}]},
-                el(RN.Text, {style:[th.title, {fontSize:16, fontWeight:"700"}]}, "\ud83c\udfc6 " + tr("Unlocked: {unlocked} / {total} ({pct}%)", {unlocked:unlockedCount, total:totalCount, pct})),
+                achText(Text, "\ud83c\udfc6 " + tr("Unlocked: {unlocked} / {total} ({pct}%)", {unlocked:unlockedCount, total:totalCount, pct}),
+                    "text-md/bold", "text-strong", [th.title, {fontSize:16, fontWeight:"700"}]),
                 el(RN.View, {style:[th.track, {height:8, borderRadius:4, overflow:"hidden", marginVertical:10}]},
                     el(RN.View, {style:[th.brand, {height:8, width:pct + "%", borderRadius:4}]})),
-                el(RN.Text, {style:[th.muted, {fontSize:12}]}, tr("Messages: {m}  \u2022  Streak: {s}d  \u2022  Secret: {sec}  \u2022  Mythic: {my}", {m:achState.stats.messages_sent || 0, s:achState.stats.fire_streak || 0, sec:secretC, my:mythicC}))
+                achText(Text, tr("Messages: {m}  \u2022  Streak: {s}d  \u2022  Secret: {sec}  \u2022  Mythic: {my}", {m:achState.stats.messages_sent || 0, s:achState.stats.fire_streak || 0, sec:secretC, my:mythicC}),
+                    "text-xs/medium", "text-muted", [th.muted, {fontSize:12}])
             ),
             Group && Switch ? el(Group, {key:"opts", title:tr("Options")},
                 switchRow(Switch, "achievementsProfilePill", "Profile shortcut pill", "Shows a compact progress pill on your profile to open Achievements.", rowIcon(9340, "TrophyIcon")),
@@ -27336,17 +27349,19 @@
                 el(Row, {label:tr("Reset local progress"), subLabel:tr("Clears unlocked achievements and stats stored on this phone."),
                     icon:rowIcon(5721, "TrashIcon"), onPress:() => {
                         const reset = () => { achState.unlocked = Object.create(null); achState.stats = achDefaultStats(); achSaveNow(); achEmit(); };
-                        if (RN.Alert && typeof RN.Alert.alert === "function") RN.Alert.alert(tr("Reset achievements?"), tr("This erases all local achievement progress on this device."), [{text:tr("Cancel"), style:"cancel"}, {text:tr("Reset"), style:"destructive", onPress:reset}]);
-                        else reset();
+                        confirmAction("Reset achievements?", "This erases all local achievement progress on this device.", "Reset", reset);
                     }})
             ) : null,
-            RN.TextInput ? el(RN.TextInput, {key:"search", value:query, onChangeText:setQuery, placeholder:tr("Search achievements…"), placeholderTextColor:th.muted.color,
-                style:[th.item, th.title, {borderRadius:10, paddingHorizontal:12, paddingVertical:10, borderWidth:1}]}) : null,
+            SearchField ? el(SearchField, searchProps) :
+                ui.TextInput ? el(ui.TextInput, searchProps) :
+                RN.TextInput ? el(RN.TextInput, Object.assign({}, searchProps, {onChangeText:setQuery, placeholderTextColor:th.muted.color,
+                    style:[th.item, th.title, {borderRadius:10, paddingHorizontal:12, paddingVertical:10, borderWidth:1}]})) : null,
             el(RN.ScrollView, {key:"cats", horizontal:true, showsHorizontalScrollIndicator:false},
                 cats.map(([id, label, icon]) => {
                     const active = cat === id;
                     return el(Btn, {key:id, onPress:() => setCat(id), style:[active ? th.brand : th.chip, {borderRadius:16, paddingHorizontal:12, paddingVertical:7, marginRight:8}]},
-                        el(RN.Text, {style:{color:active ? "#ffffff" : th.title.color, fontSize:12, fontWeight:"600"}}, icon + " " + label));
+                        achText(Text, icon + " " + label, "text-xs/semibold", active ? "always-white" : "text-strong",
+                            {color:active ? "#ffffff" : th.title.color, fontSize:12, fontWeight:"600"}, active ? {style:{color:"#ffffff"}} : undefined));
                 })
             ),
             el(RN.View, {key:"list", style:{gap:8}},
@@ -27355,11 +27370,12 @@
                     const desc = a.is_secret && !isUnl ? tr("Secret achievement. Unlock it to reveal its criteria.") : achDesc(a);
                     return el(RN.View, {key:a.id, style:[th.item, {borderRadius:10, padding:12, borderWidth:1, flexDirection:"row", justifyContent:"space-between", alignItems:"center"}, isUnl ? {borderColor:rInfo.color} : null]},
                         el(RN.View, {style:{flex:1, paddingRight:10}},
-                            el(RN.Text, {style:[th.title, {fontSize:14, fontWeight:"700"}]}, (isUnl ? "\u2713 " : "\ud83d\udd12 ") + a.icon + " " + achName(a)),
-                            el(RN.Text, {style:[th.sub, {fontSize:12, marginTop:3}]}, desc)
+                            achText(Text, (isUnl ? "\u2713 " : "\ud83d\udd12 ") + a.icon + " " + achName(a), "text-sm/bold", "text-strong", [th.title, {fontSize:14, fontWeight:"700"}]),
+                            achText(Text, desc, "text-xs/medium", "text-default", [th.sub, {fontSize:12}], {style:{marginTop:3}})
                         ),
                         el(RN.View, {style:{backgroundColor:rInfo.color + "22", borderWidth:1, borderColor:rInfo.color, borderRadius:6, paddingHorizontal:8, paddingVertical:3}},
-                            el(RN.Text, {style:{color:rInfo.color, fontSize:11, fontWeight:"700"}}, rInfo.emoji + " " + (achIsRussian() ? rInfo.ru : rInfo.en))
+                            achText(Text, rInfo.emoji + " " + (achIsRussian() ? rInfo.ru : rInfo.en), "text-xxs/bold", "text-strong",
+                                {color:rInfo.color, fontSize:11, fontWeight:"700"}, {style:{color:rInfo.color, fontSize:11}})
                         )
                     );
                 })
@@ -27374,6 +27390,7 @@
         const [open, setOpen] = React.useState(false);
         if (!enabled("achievements") || !settings.achievementsProfilePill || !React || !RN) return null;
         achEnsureCatalog();
+        const Text = inspectedExport(5266, "Text");
         const me = currentUser(), myId = me && me.id;
         const targetId = props && (props.userId || (props.user && props.user.id) || (props.displayProfile && props.displayProfile.userId));
         if (myId && targetId && String(myId) !== String(targetId)) return null;
@@ -27382,16 +27399,16 @@
         const Btn = RN.TouchableOpacity || RN.Pressable || RN.View;
         return el(React.Fragment, null,
             el(Btn, {key:"ach-pill", onPress:() => setOpen(true), style:[th.pill, {flexDirection:"row", alignItems:"center", alignSelf:"flex-start", borderWidth:1, borderRadius:20, paddingHorizontal:10, paddingVertical:5, marginTop:6, marginBottom:4}]},
-                el(RN.Text, {style:{fontSize:13, marginRight:5}}, "\ud83c\udfc6"),
-                el(RN.Text, {style:[th.title, {fontSize:12, fontWeight:"700"}]}, unlockedCount + "/" + totalCount),
-                el(RN.Text, {style:[th.muted, {fontSize:11, marginLeft:4, fontWeight:"600"}]}, "(" + pct + "%)")
+                achText(Text, "\ud83c\udfc6", "text-xs/medium", "text-strong", {fontSize:13}, {style:{fontSize:13, marginRight:5}}),
+                achText(Text, unlockedCount + "/" + totalCount, "text-xs/semibold", "text-strong", [th.title, {fontSize:12, fontWeight:"700"}]),
+                achText(Text, "(" + pct + "%)", "text-xxs/medium", "text-muted", [th.muted, {fontSize:11, fontWeight:"600"}], {style:{fontSize:11, marginLeft:4}})
             ),
             open && RN.Modal ? el(RN.Modal, {visible:true, animationType:"slide", onRequestClose:() => setOpen(false)},
                 el(RN.SafeAreaView || RN.View, {style:[{flex:1}, th.bg]},
                     el(RN.View, {style:[th.border, {height:52, flexDirection:"row", alignItems:"center", justifyContent:"space-between", paddingHorizontal:16, borderBottomWidth:1}]},
-                        el(RN.Text, {style:[th.title, {fontSize:18, fontWeight:"700"}]}, "\ud83c\udfc6 " + tr("Achievements")),
+                        achText(Text, "\ud83c\udfc6 " + tr("Achievements"), "heading-lg/bold", "text-strong", [th.title, {fontSize:18, fontWeight:"700"}], {style:{fontSize:18}}),
                         el(Btn, {onPress:() => setOpen(false), style:[th.chip, {paddingHorizontal:12, paddingVertical:6, borderRadius:16}]},
-                            el(RN.Text, {style:[th.title, {fontSize:14, fontWeight:"700"}]}, "\u2715"))
+                            achText(Text, "\u2715", "text-sm/bold", "text-strong", [th.title, {fontSize:14, fontWeight:"700"}]))
                     ),
                     el(AchievementsExplorerBody, null)
                 )
