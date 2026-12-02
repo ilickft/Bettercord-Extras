@@ -5,25 +5,26 @@
 # Bettercord
 
 **154 offline-first patches, QoL tools, Quest Studio, Rich Presence Studio, Custom Branding, and privacy guards for Discord on Android.**  
-Built for **[Morphe](https://morphe.software)** (Morphe Manager & Morphe CLI) and cryptographically signed with **`MorpheSig1` (Ed25519)**.
+Built for **[Morphe](https://morphe.software)** (Morphe Manager & Morphe CLI) and cryptographically signed with **`MorpheSig1` (Ed25519)**.  
+Maintained by **[@ilickft](https://github.com/ilickft)** · Forked from **[Kevz-ozz/Bettercord-Patches](https://github.com/Kevz-ozz/Bettercord-Patches)**
 
-[![Release](https://img.shields.io/github/v/release/Kevz-ozz/Bettercord-Patches?style=flat-square&color=6366f1&label=Release)](https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest)
-[![Discord Target](https://img.shields.io/badge/Discord-352.17%20Stable-5865F2?style=flat-square&logo=discord&logoColor=white)](https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest)
+[![Release](https://img.shields.io/github/v/release/ilickft/Bettercord-Extras?style=flat-square&color=6366f1&label=Release)](https://github.com/ilickft/Bettercord-Extras/releases/latest)
+[![Discord Target](https://img.shields.io/badge/Discord-352.17%20Stable-5865F2?style=flat-square&logo=discord&logoColor=white)](https://github.com/ilickft/Bettercord-Extras/releases/latest)
 [![Patches](https://img.shields.io/badge/Morphe%20Patches-154-10b981?style=flat-square)](PATCHES.md)
 [![Signed](https://img.shields.io/badge/MorpheSig1-Ed25519%20Signed-0ea5e9?style=flat-square)](morphe-signing.pub)
-[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-ff5e5b?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/kpatch)
-[![Build](https://img.shields.io/github/actions/workflow/status/Kevz-ozz/Bettercord-Patches/build.yml?branch=main&style=flat-square&label=CI)](https://github.com/Kevz-ozz/Bettercord-Patches/actions)
-[![License](https://img.shields.io/github/license/Kevz-ozz/Bettercord-Patches?style=flat-square&color=475569)](LICENSE)
+[![Support Kevz-ozz](https://img.shields.io/badge/Support-Kevz--ozz-6366f1?style=flat-square&logo=github&logoColor=white)](https://github.com/Kevz-ozz/Bettercord-Patches)
+[![Build](https://img.shields.io/github/actions/workflow/status/ilickft/Bettercord-Extras/build.yml?branch=main&style=flat-square&label=CI)](https://github.com/ilickft/Bettercord-Extras/actions)
+[![License](https://img.shields.io/github/license/ilickft/Bettercord-Extras?style=flat-square&color=475569)](LICENSE)
 
 <br/>
 
-<a href="https://morphe.software/add-source?github=Kevz-ozz/Bettercord-Patches&name=Bettercord">
+<a href="https://morphe.software/add-source?github=ilickft/Bettercord-Extras&name=Bettercord-Extras">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="44" />
 </a>
 
 <br/>
 
-[**Browse All 154 Patches (`PATCHES.md`)**](PATCHES.md) &nbsp;·&nbsp; [**Download Latest `.mpp`**](https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Support on Ko-fi**](https://ko-fi.com/kpatch)
+[**Browse All 154 Patches (`PATCHES.md`)**](PATCHES.md) &nbsp;·&nbsp; [**Download Latest `.mpp`**](https://github.com/ilickft/Bettercord-Extras/releases/latest) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Support Kevz-ozz**](https://github.com/Kevz-ozz/Bettercord-Patches)
 
 </div>
 
@@ -36,9 +37,9 @@ Built for **[Morphe](https://morphe.software)** (Morphe Manager & Morphe CLI) an
    - **1-Tap Button (Morphe Manager 2.9+):** Tap the **Add to Morphe** button above on your phone.
    - **Manual Remote Source:** Open **Sources → + → Remote** and paste:
      ```text
-     https://github.com/Kevz-ozz/Bettercord-Patches
+     https://github.com/ilickft/Bettercord-Extras
      ```
-   - **Local `.mpp` File:** Grab `patches-0.0.3.mpp` from [Releases](https://github.com/Kevz-ozz/Bettercord-Patches/releases/latest) and pick it under **Sources → + → Local**.
+   - **Local `.mpp` File:** Grab `patches-0.0.3.mpp` from [Releases](https://github.com/ilickft/Bettercord-Extras/releases/latest) and pick it under **Sources → + → Local**.
 3. Pick the unmodified **Discord `352.17 - Stable`** (`352017`) `.apkm` from APKMirror in Morphe Manager.
 4. *(Optional)* Enable **Custom branding** to install Bettercord side-by-side next to stock Discord as `com.discord.bettercord` with your own name, icon, fit mode, and notification color.
 5. Patch, install, and open **Discord Settings → Bettercord → Bettercord Hub** to turn on what you want. Every feature starts **off** by default.
@@ -111,6 +112,13 @@ python3 scripts/hbc/signature_audit.py        # audits all runtime module/export
 node scripts/hbc/runtime_audit.cjs --built    # AST scope, dead-code, Rules-of-Hooks & full UI render audit
 python3 scripts/verify_apk.py <discord.apkm>  # patches & verifies signed APK via Morphe CLI + VerifyApkKt
 ```
+
+---
+
+## Credits
+
+- **[@Kevz-ozz](https://github.com/Kevz-ozz)** — Original creator of **[Bettercord-Patches](https://github.com/Kevz-ozz/Bettercord-Patches)** (all core patches, architecture, and runtime).
+- **[@ilickft](https://github.com/ilickft)** — Maintainer of this fork (**[Bettercord-Extras](https://github.com/ilickft/Bettercord-Extras)**).
 
 ---
 
