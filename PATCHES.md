@@ -1,4 +1,4 @@
-# Bettercord Patches (`v0.0.6`)
+# Bettercord Extras Patches (`v0.0.6`)
 
 Total patches: **155** — target app: `com.discord` (Discord Android `352.17`).
 
@@ -17,8 +17,8 @@ Total patches: **155** — target app: `com.discord` (Discord Android `352.17`).
 | `Auto-mute new servers` | Safe | On | Automatically mutes and suppresses @everyone/@here/role pings on newly joined servers without touching existing ones. |
 | `Auto-spoiler media uploads` | Safe | On | Automatically marks outgoing photos, videos, or all file uploads as spoilers across all chats, servers, or NSFW channels. |
 | `Banners in Do Not Disturb` | Safe | On | New messages still pop up at the top while you're on Do Not Disturb, without a sound. |
-| `Bettercord button on profile bar` | Safe | On | A shortcut to Bettercord settings, next to the notifications bell. |
-| `Bettercord settings` | Safe | On | Adds Bettercord to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature. |
+| `Bettercord Extras button on profile bar` | Safe | On | A shortcut to Bettercord Extras settings, next to the notifications bell. |
+| `Bettercord Extras settings` | Safe | On | Adds Bettercord Extras to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature. |
 | `Bring back Tenor GIFs` | Safe | On | Tenor GIFs show in Discord's GIF picker again, mixed with Discord's own or on their own. Inspired by BringBackTenor by Livie. |
 | `Browse & save server emojis` | Safe | On | Adds Browse emojis & stickers to any server hold menu with search, CDN link copy, and gallery download. |
 | `Bulk delete messages` | Safe | On | Select multiple messages and delete them all at once, in one chat or across channels, servers and DMs. |
@@ -42,12 +42,12 @@ Total patches: **155** — target app: `com.discord` (Discord Android `352.17`).
 | `Custom Rich Presence` | Safe | On | Rich Presence Studio: custom Playing/Streaming/Listening/Watching/Competing status with images, 2 clickable buttons, party size, timers, and saved profiles. |
 | `Custom branding` | Safe | On | Optional: Install side-by-side next to stock Discord, or pick a custom app name, icon color, and icon picture. Leave OFF to keep the normal Discord name and package. |
 | `Custom idle time` | Safe | On | Choose how long Discord waits before setting you to Idle, or never. Discord's own time is 10 minutes. |
-| `Custom in-app branding` | Safe | On | Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord. |
+| `Custom in-app branding` | Safe | On | Customize Bettercord Extras' Settings title, Hub wordmark, and optional chat input placeholder live inside Discord. |
 | `Custom status presets` | Safe | On | Save unlimited Discord custom statuses (emoji, text, expiry, and online/idle/DND presence) and switch in one tap. |
 | `Custom themes` | Safe | On | Install color themes from a link and switch between them. Works with Revenge and Vendetta themes. |
 | `Delete without a trace` | Account Risk | On | Account risk: Blanks your message before deleting it, creating extra rapid API calls per delete. |
 | `Detailed message reactors` | Safe | On | Adds a View all reactors sheet to message hold menus that auto-loads reactors with one-tap ID copying. |
-| `Direct friend invite links` | Safe | On | Create, share, and revoke direct discord.gg friend invite links straight from Bettercord settings. |
+| `Direct friend invite links` | Safe | On | Create, share, and revoke direct discord.gg friend invite links straight from Bettercord Extras settings. |
 | `Disable advertising identifiers` | Safe | On | Stops Discord and AppsFlyer from reading your Google advertising ID. Always on once patched. |
 | `Disable analytics` | Safe | On | Stops Discord's usage tracking and the analytics events it uploads. Always on once patched. |
 | `Disable crash reporting` | Safe | On | Stops crash reports, screenshots and system logs from being sent to Sentry. Always on once patched. |
@@ -76,7 +76,7 @@ Total patches: **155** — target app: `com.discord` (Discord Android `352.17`).
 | `Hide profile cosmetics` | Safe | On | Hide avatar decorations, profile effects, nameplates, and server clan tags across chat and profiles. |
 | `Hide system messages` | Safe | On | Filters noisy join, boost, pin, thread creation, and poll result system notices from chat. |
 | `Hide typing indicator` | Safe | On | Others won't see when you're typing. You still see when they are. |
-| `HypeSquad house` | Safe | On | Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Bettercord settings. Discord limits how often you can change house. |
+| `HypeSquad house` | Safe | On | Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Bettercord Extras settings. Discord limits how often you can change house. |
 | `Icon packs` | Safe | On | Replace Discord's icons with community icon packs or a custom icon pack link. Works with Themes+ icon packs. |
 | `Jump to first message` | Safe | On | A button to go straight to the start of a chat, channel or thread. |
 | `Keep Bluetooth audio clear in calls` | Safe | On | Headphones stay in music quality in calls. Your phone's mic picks up your voice. |
@@ -107,14 +107,14 @@ Total patches: **155** — target app: `com.discord` (Discord Android `352.17`).
 | `Prevent voice note cancel` | Safe | On | Stops accidental gesture slips or switching apps from cancelling a voice message recording. |
 | `Preview Discord message links` | Safe | On | Hold any message containing a discord.com/channels/... link to inspect the linked message or jump straight to it. |
 | `Preview servers without joining` | Safe | On | Open a server from its ID or invite link and read it without joining. Based on GuildLurk by fshin. |
-| `Quick privacy toggles` | Safe | On | One-tap controls in Bettercord Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode. |
+| `Quick privacy toggles` | Safe | On | One-tap controls in Bettercord Extras Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode. |
 | `Quick text macros & timestamps` | Safe | On | Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and your own custom chat macros without touching code blocks. |
 | `Quick text transforms` | Safe | On | Transform messages or drafts into mock case, letter spoilers, l33tspeak, uppercase, or code blocks. |
 | `Quote & forward anywhere` | Safe | On | Forward any message (text, attachments, embeds, and attribution) to any DM or channel, bypassing forward restrictions. |
 | `Read all button` | Safe | On | A button under Direct Messages that marks servers, DMs or both as read. |
 | `Recent channels & DMs switcher` | Safe | On | Tracks your last 20 visited channels, threads, and DMs with a searchable quick-jump list and one-tap Jump to Previous Chat. |
 | `Reduce chat animations` | Safe | On | Disables heavy super reaction burst animations and custom animated typing indicators. |
-| `Remove anything` | Safe | On | Tap a button you never use to remove it, right where it is: turn on removal mode, then tap the red X on the voice message, attach, gift, call, video, search, Quests, Shop or Nitro buttons, the Quests banner, attach menu items, message menu rows and quick reactions, profile menu items, Settings rows and more. Bring them back any time in Bettercord. |
+| `Remove anything` | Safe | On | Tap a button you never use to remove it, right where it is: turn on removal mode, then tap the red X on the voice message, attach, gift, call, video, search, Quests, Shop or Nitro buttons, the Quests banner, attach menu items, message menu rows and quick reactions, profile menu items, Settings rows and more. Bring them back any time in Bettercord Extras. |
 | `Reply without pinging` | Safe | On | Replies start with the ping off, so nobody gets pinged unless you turn it on. |
 | `Reveal masked links` | Safe | On | Appends the real destination domain next to disguised Markdown links in chat to prevent phishing and rickrolls. |
 | `Reverse image search` | Safe | On | Hold any image, sticker, or profile avatar to search it instantly in Google Lens, SauceNAO, TinEye, IQDB, or Yandex. |
