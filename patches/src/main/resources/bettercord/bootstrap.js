@@ -1551,7 +1551,8 @@
         bcIcons.set(slot, BettercordIcon);
         return BettercordIcon;
     }
-    const REPO = "https://github.com/Kevz-ozz/Bettercord-Patches";
+    const REPO = "https://github.com/ilickft/Bettercord-Extras";
+    const UPSTREAM_REPO = "https://github.com/Kevz-ozz/Bettercord-Patches";
     function openLink(url) {
         try { if (RN && RN.Linking && typeof RN.Linking.openURL === "function") RN.Linking.openURL(url).catch(() => {}); } catch (_) { void _; }
     }
@@ -2337,10 +2338,14 @@
             next[id] = { type: "pressable", parent: "BETTERCORD_GENERAL", unsearchable: true, withArrow: true, useTitle: () => { useLanguage(); return tr(title); },
                 useDescription: () => tr(hint), onPress: () => openLink(url), IconComponent: bcIcon(iconId, iconName, icon) };
         }
+        link("BETTERCORD_LINK_SUPPORT", "Support Kevz-ozz", "Original Bettercord creator — visit Kevz-ozz/Bettercord-Patches on GitHub.", UPSTREAM_REPO, 9399, "HeartIcon");
         link("BETTERCORD_LINK_CHANGES", "What's new", "Changes in each release.", REPO + "/blob/main/CHANGELOG.md", 11937, "SparklesIcon");
         link("BETTERCORD_LINK_ISSUES", "Report a problem", "Opens a new issue on GitHub.", REPO + "/issues/new/choose", 12331, "BugIcon");
         link("BETTERCORD_LINK_SOURCE", "Source code", "Bettercord on GitHub. Free and open source (GPL-3.0).", REPO, 8124, "LinkExternalSmallIcon");
-        route("BETTERCORD_GENERAL", "About", [section("Bettercord", ["BETTERCORD_VERSION", "BETTERCORD_STATUS"]), section("Links", links)], undefined,
+        next.BETTERCORD_CONTRIB_ILICKFT = { type: "pressable", parent: "BETTERCORD_GENERAL", unsearchable: true, withArrow: true, useTitle: () => "@ilickft",
+            useDescription: () => { useLanguage(); return tr("Maintainer, Discord Achievements, and fork fixes."); },
+            onPress: () => openLink("https://github.com/ilickft"), IconComponent: bcIcon(10850, "UserCircleIcon", icon) };
+        route("BETTERCORD_GENERAL", "About", [section("Bettercord", ["BETTERCORD_VERSION", "BETTERCORD_STATUS"]), section("Contributors", ["BETTERCORD_CONTRIB_ILICKFT"]), section("Links", links)], undefined,
             bcIcon(5718, "CircleInformationIcon", icon));
         // The nodes above stay for Discord's settings search; the page itself is the designed About page.
         next.BETTERCORD_GENERAL.screen.getComponent = () => AboutSettings;
@@ -3279,8 +3284,11 @@
                 Row ? el(Row, {key:"lang", label:tr("Language"), subLabel:languageLabel(settings.language), icon:rowIcon(9546, "LanguageIcon"), arrow:true,
                     onPress:() => { try { if (nav && typeof nav.navigate === "function") nav.navigate("BETTERCORD_LANGUAGE"); } catch (e) { dlog("W", "nav", e); } }}) : null,
                 Row ? el(Row, {key:"restart", label:tr("Restart Discord now"), subLabel:tr("Saves settings and cleanly reloads Bettercord."), icon:rowIcon(12177, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null),
+            el(Group, {key:"contributors", title:tr("Contributors")},
+                Row ? el(Row, {key:"ilickft", label:"@ilickft", subLabel:tr("Maintainer, Discord Achievements, and fork fixes."),
+                    icon:rowIcon(10850, "UserCircleIcon"), arrow:true, onPress:() => openLink("https://github.com/ilickft")}) : null),
             el(Group, {key:"links", title:tr("Links")},
-                linkRow("support", "Support Bettercord", "Voluntary tips on Ko-fi (0% fee) — everything stays free.", "https://ko-fi.com/kpatch", 9399, "HeartIcon"),
+                linkRow("support", "Support Kevz-ozz", "Original Bettercord creator — visit Kevz-ozz/Bettercord-Patches on GitHub.", UPSTREAM_REPO, 9399, "HeartIcon"),
                 linkRow("changes", "What's new", "Changes in each release.", REPO + "/blob/main/CHANGELOG.md", 11937, "SparklesIcon"),
                 linkRow("issues", "Report a problem", "Opens a new issue on GitHub.", REPO + "/issues/new/choose", 12331, "BugIcon"),
                 linkRow("source", "Source code", "Bettercord on GitHub. Free and open source (GPL-3.0).", REPO, 8124, "LinkExternalSmallIcon")),
