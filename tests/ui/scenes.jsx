@@ -275,7 +275,7 @@ function YouBar({ defined }) {
       borderRadius: 20, borderWidth: 1, borderColor: D.tok("BORDER_SUBTLE"), backgroundColor: D.tok("BACKGROUND_BASE_LOWER") }}>
       <RN.View style={{ position: "absolute", left: 4, bottom: 4, width: 72, height: 72, borderRadius: 36, backgroundColor: "#f0b232" }}>
         <RN.View style={{ position: "absolute", right: 2, bottom: 2, width: 20, height: 20, borderRadius: 10, borderWidth: 4, borderColor: D.tok("BACKGROUND_BASE_LOWER"), backgroundColor: D.tok("STATUS_ONLINE") }} /></RN.View>
-      <RN.View style={{ flex: 1 }}><D.Text variant="text-md/semibold" color="text-strong" numberOfLines={1}>Bettercord</D.Text><D.Text variant="text-sm/medium" color="text-muted">Online</D.Text></RN.View>
+      <RN.View style={{ flex: 1 }}><D.Text variant="text-md/semibold" color="text-strong" numberOfLines={1}>Bettercord Extras</D.Text><D.Text variant="text-sm/medium" color="text-muted">Online</D.Text></RN.View>
       <Bell />
     </RN.View>
   </RN.View>;
@@ -940,7 +940,7 @@ function DetailsMembers({ defined }) {
   const action = defined[11319].exports.default({ channel: { id: RAW_CH.dm, isDM: () => true, isMultiUserDM: () => false } });
   return <RN.View style={{ paddingHorizontal: 16 }}>{action.listActionRenderer()}
     <D.Text variant="text-md/semibold" color="text-muted" style={{ marginTop: 24, marginBottom: 8 }}>Members — 2</D.Text>
-    <RN.View style={{ borderRadius: 16, backgroundColor: D.tok("BACKGROUND_MOD_SUBTLE") }}>{["Adreanne", "Bettercord"].map((name, i) =>
+    <RN.View style={{ borderRadius: 16, backgroundColor: D.tok("BACKGROUND_MOD_SUBTLE") }}>{["Adreanne", "Bettercord Extras"].map((name, i) =>
       <RN.View key={name} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14 }}>
         <RN.View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: i ? "#5865f2" : "#eb459e" }} />
         <D.Text variant="text-md/bold" color="text-strong">{name}</D.Text></RN.View>)}</RN.View></RN.View>;

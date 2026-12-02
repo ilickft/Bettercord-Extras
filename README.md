@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="patches-bundle.png" alt="Bettercord" width="96" height="96" />
+<img src="patches-bundle.png" alt="Bettercord Extras" width="96" height="96" />
 
-# Bettercord
+# Bettercord Extras
 
 **155 offline-first patches, QoL tools, Quest Studio, Rich Presence Studio, Custom Branding, and privacy guards for Discord on Android.**  
 Built for **[Morphe](https://morphe.software)** (Morphe Manager & Morphe CLI) and cryptographically signed with **`MorpheSig1` (Ed25519)**.  
@@ -33,7 +33,7 @@ Maintained by **[@ilickft](https://github.com/ilickft)** · Forked from **[Kevz-
 ## Quick Install
 
 1. Install **[Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases)** on your Android phone.
-2. Add Bettercord as a patch source (pick any option):
+2. Add Bettercord Extras as a patch source (pick any option):
    - **1-Tap Button (Morphe Manager 2.9+):** Tap the **Add to Morphe** button above on your phone.
    - **Manual Remote Source:** Open **Sources → + → Remote** and paste:
      ```text
@@ -41,8 +41,8 @@ Maintained by **[@ilickft](https://github.com/ilickft)** · Forked from **[Kevz-
      ```
    - **Local `.mpp` File:** Grab `patches-0.0.6.mpp` from [Releases](https://github.com/ilickft/Bettercord-Extras/releases/latest) and pick it under **Sources → + → Local**.
 3. Pick the unmodified **Discord `352.17 - Stable`** (`352017`) `.apkm` from APKMirror in Morphe Manager.
-4. *(Optional)* Enable **Custom branding** to install Bettercord side-by-side next to stock Discord as `com.discord.bettercord` with your own name, icon, fit mode, and notification color.
-5. Patch, install, and open **Discord Settings → Bettercord → Bettercord Hub** to turn on what you want. Every feature starts **off** by default.
+4. *(Optional)* Enable **Custom branding** to install Bettercord Extras side-by-side next to stock Discord as `com.discord.bettercord` with your own name, icon, fit mode, and notification color.
+5. Patch, install, and open **Discord Settings → Bettercord Extras → Bettercord Extras Hub** to turn on what you want. Every feature starts **off** by default.
 
 > **Bundle Signature (`MorpheSig1`):** Official releases are signed with Ed25519 (public key in [`morphe-signing.pub`](morphe-signing.pub), fingerprint `012b d0c1 2686 9d44`).  
 > **Keystore Note:** Patched APKs are signed with your own Morphe keystore. Installing directly over `com.discord` requires uninstalling stock Discord first unless you enable **Custom branding**.
@@ -59,7 +59,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 | **Client-Only** | Unlocks client UI controls locally or uses a local fallback; Discord's servers may still enforce Nitro/entitlement limits. | `Unlock 1080p/60fps streaming`, `Unlock soundboard sounds`, `Unlock Spotify free features`, `Unlock Nitro themes`, `Unlock app icons`, `Send Nitro stickers and emojis as links`, `Force Krisp fullband noise cancellation` |
 | **Account Risk** | Spoofs client/gateway state, automates heartbeats, creates rapid extra API calls, or permanently deletes channels without confirmation. Requires an in-app confirmation before turning on. | `Complete badges automatically`, `Complete Quests automatically`, `Platform spoof`, `Delete without a trace`, `Edit without "(edited)"`, `Fast delete channels` |
 
-> **Translations:** Bettercord ships 29 non-English language packs alongside English. Non-English strings are machine-translated; fixes via PR or issues are welcome.
+> **Translations:** Bettercord Extras ships 29 non-English language packs alongside English. Non-English strings are machine-translated; fixes via PR or issues are welcome.
 
 ---
 
@@ -68,7 +68,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 | Area | What's Included |
 | :--- | :--- |
 | **Rich Presence Studio** | Playing / Streaming / Listening / Watching / Competing statuses with external large & small image URLs (`#8652` `getAssetIds`), up to 2 clickable profile buttons, party size counter, elapsed or countdown timers, custom Stream URL & App ID, saved profiles, and a live check if Discord's Activity Sharing is disabled. |
-| **Custom Branding & AMOLED** | **APK-level:** Custom app name, side-by-side package name, 16 icon color presets (including `#000000` AMOLED Black & Bettercord Indigo), custom PNG/JPG/WebP icon with **Full-bleed** or **Safe-zone** framing, and custom Android push notification accent color.<br/>**In-app:** Built-in **Pitch-black AMOLED theme** (zero external URL needed), Revenge/Vendetta Custom Themes, Material You, Icon Packs, and live Settings/Hub/composer branding. |
+| **Custom Branding & AMOLED** | **APK-level:** Custom app name, side-by-side package name, 16 icon color presets (including `#000000` AMOLED Black & Bettercord Extras Indigo), custom PNG/JPG/WebP icon with **Full-bleed** or **Safe-zone** framing, and custom Android push notification accent color.<br/>**In-app:** Built-in **Pitch-black AMOLED theme** (zero external URL needed), Revenge/Vendetta Custom Themes, Material You, Icon Packs, and live Settings/Hub/composer branding. |
 | **Daily QoL & Voice** | Live character counter, Persistent message drafts across restarts, Quick privacy toggles & Stealth preset, Scheduled quiet hours, Share message as quote (Android Share sheet), Voice volume boost up to 400%/500%, Custom status presets, Keep screen awake in calls & streams, Auto-mute new servers, Auto-mute/deafen on voice join, Call connect & join vibration, Voice join/leave alerts, Bluetooth A2DP/LE Audio clarity, Recent channels switcher, Personal note badges, Translate outgoing (`/tr`), Save emojis & stickers, Copy Spotify tracks & 640px covers, Always expand bios, Auto-spoiler uploads, and Android 14–17 screenshare fixes. |
 | **Safety & Diagnostics** | **Offline-first** (only ReviewDB, Translate, Fix link previews, and Tenor GIFs talk to external services when explicitly turned on). Includes Crash-Loop Safe Mode, per-hook error circuit breakers, live **Patch Health & Self-Test** (separating Contracts Loaded vs Hooks Fired), offline JSON backups, and a native Android crash viewer. |
 
@@ -79,7 +79,7 @@ Every feature starts **disabled** until you turn it on inside Discord. Patches a
 | Verification Layer | What Is Checked Automatically |
 | :--- | :--- |
 | **Bytecode & Contract Audit** | `scripts/hbc/signature_audit.py` verifies all 147 runtime contract targets (342 module/export pairs) and 19 critical deep symbols directly against the stock Discord `352.17` HBC98 bundle. |
-| **Static & UI Render Audit** | `scripts/hbc/runtime_audit.cjs --built` checks AST scope, Rules of Hooks, Hermes HBC98 compilation, and renders every Bettercord settings screen cleanly in Node. |
+| **Static & UI Render Audit** | `scripts/hbc/runtime_audit.cjs --built` checks AST scope, Rules of Hooks, Hermes HBC98 compilation, and renders every Bettercord Extras settings screen cleanly in Node. |
 | **APK Patch & Linkage Audit** | `scripts/verify_apk.py` patches the unmodified Discord `352.17` `.apkm` with Morphe CLI (all 155 patches), verifies DEX linkage (`check_mpp_dex_linkage`), `VerifyApkKt`, and `MorpheSig1` Ed25519 signature. |
 | **Live Device Smoke Test** | `scripts/device_probe.py` installs and cold-boots the patched `com.discord.bettercord` APK on Android over ADB and checks for clean launch with 0 JS/native crashes in `logcat`. Interactive user-only actions (live voice calls, real DM sends, screenshare capture prompts, Quest/Badge heartbeats) are marked manual-only and are not faked. |
 

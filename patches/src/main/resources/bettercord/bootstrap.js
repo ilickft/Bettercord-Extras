@@ -201,14 +201,14 @@
         reverseImageSearch:false, reverseImageEngine:"ask",
         callTimer:false, memberCount:false, voiceChannelStatus:false,
         openSpotifyInApp:false, startupTimings:false,
-        customRPC:false, customRPCType:0, customRPCName:"Bettercord", customRPCDetails:"", customRPCState:"", customRPCTimer:true,
+        customRPC:false, customRPCType:0, customRPCName:"Bettercord Extras", customRPCDetails:"", customRPCState:"", customRPCTimer:true,
         customRPCTimerMode:"elapsed", customRPCCountdownMins:30, customRPCLargeImg:"", customRPCLargeText:"", customRPCSmallImg:"", customRPCSmallText:"",
         customRPCBtn1Label:"", customRPCBtn1Url:"", customRPCBtn2Label:"", customRPCBtn2Url:"", customRPCPartyCur:0, customRPCPartyMax:0, customRPCStreamUrl:"", customRPCAppId:"", customRPCProfiles:"", customRPCYieldReal:false,
         textMacros:false, textMacrosBuiltin:true, textMacrosTimestamps:true, textMacrosCustom:"",
         autoVoiceMute:false, autoVoiceMuteMic:true, autoVoiceMuteDeaf:false, autoVoiceMuteServersOnly:false,
         voiceLogger:false, voiceLoggerToast:true,
         forceKrisp:false,
-        inAppBranding:false, inAppBrandingName:"Bettercord", inAppBrandingSub:"", inAppBrandingComposer:"",
+        inAppBranding:false, inAppBrandingName:"Bettercord Extras", inAppBrandingSub:"", inAppBrandingComposer:"",
         statusPresets:false, statusPresetsList:"",
         keepScreenAwake:false, keepScreenAwakeVoice:true, keepScreenAwakeVideo:true,
         autoMuteNewGuilds:false, autoMuteNewGuildsMute:true, autoMuteNewGuildsEveryone:true, autoMuteNewGuildsRoles:true, autoMuteNewGuildsPush:true, autoMuteNewGuildsHideMuted:false,
@@ -272,14 +272,14 @@
             reverseImageSearch: false, reverseImageEngine: "ask",
             callTimer: false, memberCount: false, voiceChannelStatus: false,
             openSpotifyInApp: false, startupTimings: false,
-            customRPC: false, customRPCType: 0, customRPCName: "Bettercord", customRPCDetails: "", customRPCState: "", customRPCTimer: true,
+            customRPC: false, customRPCType: 0, customRPCName: "Bettercord Extras", customRPCDetails: "", customRPCState: "", customRPCTimer: true,
             customRPCTimerMode: "elapsed", customRPCCountdownMins: 30, customRPCLargeImg: "", customRPCLargeText: "", customRPCSmallImg: "", customRPCSmallText: "",
             customRPCBtn1Label: "", customRPCBtn1Url: "", customRPCBtn2Label: "", customRPCBtn2Url: "", customRPCPartyCur: 0, customRPCPartyMax: 0, customRPCStreamUrl: "", customRPCAppId: "", customRPCProfiles: "", customRPCYieldReal: false,
             textMacros: false, textMacrosBuiltin: true, textMacrosTimestamps: true, textMacrosCustom: "",
             autoVoiceMute: false, autoVoiceMuteMic: true, autoVoiceMuteDeaf: false, autoVoiceMuteServersOnly: false,
             voiceLogger: false, voiceLoggerToast: true,
             forceKrisp: false,
-            inAppBranding: false, inAppBrandingName: "Bettercord", inAppBrandingSub: "", inAppBrandingComposer: "",
+            inAppBranding: false, inAppBrandingName: "Bettercord Extras", inAppBrandingSub: "", inAppBrandingComposer: "",
             statusPresets: false, statusPresetsList: "",
             keepScreenAwake: false, keepScreenAwakeVoice: true, keepScreenAwakeVideo: true,
             autoMuteNewGuilds: false, autoMuteNewGuildsMute: true, autoMuteNewGuildsEveryone: true, autoMuteNewGuildsRoles: true, autoMuteNewGuildsPush: true, autoMuteNewGuildsHideMuted: false,
@@ -1482,7 +1482,7 @@
     // Section titles are read whenever Discord draws the list, so they follow the language too. "Bettercord" is a name.
     function section(label, keys) {
         const entry = { settings: keys };
-        Object.defineProperty(entry, "label", { enumerable: true, configurable: true, get: () => label === "Bettercord" ? label : tr(label) });
+        Object.defineProperty(entry, "label", { enumerable: true, configurable: true, get: () => (label === "Bettercord" || label === "Bettercord Extras") ? label : tr(label) });
         return entry;
     }
     // Rows Discord draws from a hook (useTitle, useDescription) redraw when the language changes. Called outside
@@ -1943,8 +1943,8 @@
                 el(RN.View, {style:{flex:1, gap:2}},
                     Text ? el(Text, {variant:"text-sm/bold", color:"text-strong"}, tr("Safe Mode active")) :
                         el(RN.Text, {style:{color:"#f2f3f5", fontSize:14, fontWeight:"700"}}, tr("Safe Mode active")),
-                    Text ? el(Text, {variant:"text-xs/medium", color:"text-muted"}, tr("Discord crashed twice during startup, so all Bettercord hooks are paused while settings stay open.")) :
-                        el(RN.Text, {style:{color:"#b5bac1", fontSize:12}}, tr("Discord crashed twice during startup, so all Bettercord hooks are paused while settings stay open.")))),
+                    Text ? el(Text, {variant:"text-xs/medium", color:"text-muted"}, tr("Discord crashed twice during startup, so all Bettercord Extras hooks are paused while settings stay open.")) :
+                        el(RN.Text, {style:{color:"#b5bac1", fontSize:12}}, tr("Discord crashed twice during startup, so all Bettercord Extras hooks are paused while settings stay open.")))),
             el(RN.View, {style:s.actions},
                 el(Press, {onPress:() => exitSafeMode(true), accessibilityRole:"button", style:s.danger},
                     Text ? el(Text, {variant:"text-xs/semibold", color:"always-white", style:{color:"#ffffff"}}, tr("Turn off all features & restart")) :
@@ -1964,7 +1964,7 @@
     function disableAllFeatures() {
         const keys = Object.keys(FEATURE_ICONS).filter(key => features[key] && settings[key]);
         if (!keys.length) return;
-        confirmAction("Turn off all features?", "Switches off every active Bettercord feature without deleting your saved settings, themes or accounts.", "Turn off all", () => {
+        confirmAction("Turn off all features?", "Switches off every active Bettercord Extras feature without deleting your saved settings, themes or accounts.", "Turn off all", () => {
             animateLayout(); haptic("IMPACT_MEDIUM");
             keys.forEach(key => setSetting(key, false));
             save(); notify("*");
@@ -2243,7 +2243,7 @@
     }
     function resetFeatureRow(ui, defaults) {
         if (!defaults || typeof defaults !== "object") return null;
-        return actionRow(ui, "reset-feat", "Reset this feature to defaults", "Restores only this page's options without touching other Bettercord settings.", () => {
+        return actionRow(ui, "reset-feat", "Reset this feature to defaults", "Restores only this page's options without touching other Bettercord Extras settings.", () => {
             Object.keys(defaults).forEach(k => setSetting(k, defaults[k]));
             haptic("IMPACT_LIGHT");
             reviewToast(ui, "Options reset", bcIcon(7299, "CircleCheckIcon"));
@@ -2329,7 +2329,7 @@
         }
         // About: the version and how many features are on, whether settings are saved, and where to get help.
         next.BETTERCORD_VERSION = { type: "static", parent: "BETTERCORD_GENERAL", IconComponent: bcIcon(9495, "TagIcon", icon),
-            useTitle: () => "Bettercord " + revision, useDescription: function () { useSettings(); return featureSummary(); } };
+            useTitle: () => "Bettercord Extras " + revision, useDescription: function () { useSettings(); return featureSummary(); } };
         next.BETTERCORD_STATUS = { type: "static", parent: "BETTERCORD_GENERAL", IconComponent: bcIcon(5718, "CircleInformationIcon", icon),
             useTitle: () => { useLanguage(); return tr("Status"); }, useDescription: function () { useSettings(); return aboutText(); } };
         const links = [];
@@ -2341,11 +2341,11 @@
         link("BETTERCORD_LINK_SUPPORT", "Support Kevz-ozz", "Original Bettercord creator — visit Kevz-ozz/Bettercord-Patches on GitHub.", UPSTREAM_REPO, 9399, "HeartIcon");
         link("BETTERCORD_LINK_CHANGES", "What's new", "Changes in each release.", REPO + "/blob/main/CHANGELOG.md", 11937, "SparklesIcon");
         link("BETTERCORD_LINK_ISSUES", "Report a problem", "Opens a new issue on GitHub.", REPO + "/issues/new/choose", 12331, "BugIcon");
-        link("BETTERCORD_LINK_SOURCE", "Source code", "Bettercord on GitHub. Free and open source (GPL-3.0).", REPO, 8124, "LinkExternalSmallIcon");
+        link("BETTERCORD_LINK_SOURCE", "Source code", "Bettercord Extras on GitHub. Free and open source (GPL-3.0).", REPO, 8124, "LinkExternalSmallIcon");
         next.BETTERCORD_CONTRIB_ILICKFT = { type: "pressable", parent: "BETTERCORD_GENERAL", unsearchable: true, withArrow: true, useTitle: () => "@ilickft",
             useDescription: () => { useLanguage(); return tr("Maintainer, Discord Achievements, and fork fixes."); },
             onPress: () => openLink("https://github.com/ilickft"), IconComponent: bcIcon(10850, "UserCircleIcon", icon) };
-        route("BETTERCORD_GENERAL", "About", [section("Bettercord", ["BETTERCORD_VERSION", "BETTERCORD_STATUS"]), section("Contributors", ["BETTERCORD_CONTRIB_ILICKFT"]), section("Links", links)], undefined,
+        route("BETTERCORD_GENERAL", "About", [section("Bettercord Extras", ["BETTERCORD_VERSION", "BETTERCORD_STATUS"]), section("Contributors", ["BETTERCORD_CONTRIB_ILICKFT"]), section("Links", links)], undefined,
             bcIcon(5718, "CircleInformationIcon", icon));
         // The nodes above stay for Discord's settings search; the page itself is the designed About page.
         next.BETTERCORD_GENERAL.screen.getComponent = () => AboutSettings;
@@ -2535,7 +2535,7 @@
         withOptions("servers", "favoriteChannels", "BETTERCORD_FAVORITECHANNELS", "Pinned favorite channels", "Star any channel from its hold menu into a 1-tap Favorite Channels list.", "Favorite channels", FavoriteChannelsSettings);
         toggle("servers", "serverEmojiBrowser", "Browse & save server emojis", "Adds Browse emojis & stickers to any server hold menu with search and download.");
         withOptions("people", "achievements", "BETTERCORD_ACHIEVEMENTS", "Discord Achievements", "Unlock 430 local achievements as you chat, with toast alerts, unlock sounds, a profile pill shortcut, and optional bio progress sync.", "Achievements", AchievementsSettings);
-        withOptions("appearance", "inAppBranding", "BETTERCORD_INAPPBRANDING", "Custom in-app branding", "Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder.", "In-app branding", InAppBrandingSettings);
+        withOptions("appearance", "inAppBranding", "BETTERCORD_INAPPBRANDING", "Custom in-app branding", "Customize Bettercord Extras' Settings title, Hub wordmark, and optional chat input placeholder.", "In-app branding", InAppBrandingSettings);
         withOptions("people", "reviewDB", "BETTERCORD_REVIEWDB", "User and server reviews", "Read and write ReviewDB reviews on profiles and servers.", "Reviews", ReviewSettings);
         withOptions("people", "userNotif", "BETTERCORD_USERNOTIF", "User activity notifications", "Get notified when chosen people change status, type or message.", "Activity notifications", UserNotifSettings);
         // The two logs open from their feature's page, one level below it, like Discord's own nested settings.
@@ -2556,7 +2556,7 @@
         withOptions("appearance", "systemFont", "BETTERCORD_SYSTEMFONT", "Use your phone's font", "Replaces Discord's font everywhere with your phone's or one you import. Android 9 or newer.", "Font", SystemFontSettings);
         withOptions("appearance", "systemEmoji", "BETTERCORD_SYSTEMEMOJI", "Use your phone's emojis", "In chat, reactions and the emoji picker, or from an emoji font you import.", "Emojis", SystemEmojiSettings);
         withOptions("appearance", "hideAnything", "BETTERCORD_HIDEANYTHING", "Remove anything", "Tap a button you never use to remove it, right where it is.", "Remove anything", HideAnythingSettings);
-        toggle("appearance", "youBarSettings", "Bettercord button on profile bar", "A shortcut to Bettercord next to the notifications bell.");
+        toggle("appearance", "youBarSettings", "Bettercord Extras button on profile bar", "A shortcut to Bettercord Extras next to the notifications bell.");
         toggle("appearance", "appIcons", "Unlock app icons", "Use any Discord app icon without Nitro.");
         toggle("appearance", "landscapeFull", "Full-screen chat in landscape", "Chat fills the screen sideways. Swipe from the left for servers and channels.");
         toggle("appearance", "nitroThemes", "Unlock Nitro themes", "Use Discord's gradient themes without Nitro, on this phone.");
@@ -2604,7 +2604,7 @@
             return tr("{on} of {total} turned on", {on:keys.filter(key => settings[key]).length, total:keys.length});
         };
         // Top-level Bettercord Hub, Extensions & Styling Studio, Performance & Speed, and Patch Health routes.
-        route("BETTERCORD_HUB", "Bettercord Hub", [], undefined, bcIcon(11937, "SparklesIcon", icon));
+        route("BETTERCORD_HUB", "Bettercord Extras Hub", [], undefined, bcIcon(11937, "SparklesIcon", icon));
         next.BETTERCORD_HUB.screen.getComponent = () => BettercordHubPage;
         next.BETTERCORD_HUB.useDescription = function () {
             useSettings(); useSettings("reload");
@@ -2801,7 +2801,7 @@
     function debugLogFlush() {
         if (!files || typeof files.writeFile !== "function" || !debugLog.dirty || status.storage === "waiting" || status.storage === "loading") return Promise.resolve();
         debugLog.dirty = false;
-        const head = "Bettercord " + revision + " for Discord " + DISCORD_VERSION + ", recording since " + (debugLog.started ? new Date(debugLog.started).toString() : "-") +
+        const head = "Bettercord Extras " + revision + " for Discord " + DISCORD_VERSION + ", recording since " + (debugLog.started ? new Date(debugLog.started).toString() : "-") +
             (debugLog.dropped ? ", " + debugLog.dropped + " older lines left out" : "") +
             ", " + debugLog.counts.E + " errors and " + debugLog.counts.W + " warnings so far" + "\n" +
             "Levels: E error, W warning, I what happened, D detail. Times are this phone's clock.\n";
@@ -2815,7 +2815,7 @@
     }
     function dlogEnvironment() {
         const on = Object.keys(settings).filter(key => settings[key] === true);
-        dlog("I", "bettercord", "Bettercord " + revision + " for Discord " + DISCORD_VERSION + ", settings " + status.storage + ", language " + uiLanguage() + " (" + settings.language + ")");
+        dlog("I", "bettercord", "Bettercord Extras " + revision + " for Discord " + DISCORD_VERSION + ", settings " + status.storage + ", language " + uiLanguage() + " (" + settings.language + ")");
         dlog("I", "bettercord", "patched in: " + Object.keys(features).filter(key => features[key]).join(", "));
         dlog("I", "bettercord", "turned on: " + (on.length ? on.join(", ") : "nothing"));
         try {
@@ -2868,10 +2868,10 @@
             const wanted = [];
             for (let i = 0; i < targetModules.length; i++) if (targetModules[i] === 1) wanted.push(i);
             const waiting = wanted.filter(id => !debugLog.hooked.has(id));
-            dlog("I", "hooks", debugLog.hooked.size + " of the " + wanted.length + " Discord modules Bettercord changes have loaded" +
+            dlog("I", "hooks", debugLog.hooked.size + " of the " + wanted.length + " Discord modules Bettercord Extras changes have loaded" +
                 (waiting.length ? "; not loaded yet (normal for screens you haven't opened): " + waiting.join(",") : ""));
             if (debugLog.hookFailed.size) dlog("E", "hooks", "couldn't change " + Array.from(debugLog.hookFailed).map(entry => "module " + entry[0] + " (" + entry[1].slice(0, 300) + ")").join("; "));
-            if (debugLog.missing.size) dlog("I", "hooks", "Discord parts Bettercord looked for and didn't find (some are fallbacks Bettercord tries first, so not all are problems): " + Array.from(debugLog.missing).slice(0, 80).join(", "));
+            if (debugLog.missing.size) dlog("I", "hooks", "Discord parts Bettercord Extras looked for and didn't find (some are fallbacks Bettercord Extras tries first, so not all are problems): " + Array.from(debugLog.missing).slice(0, 80).join(", "));
             const c = debugLog.counts;
             dlog("I", "bettercord", "so far: " + c.E + " errors, " + c.W + " warnings, " + (c.I + c.D) + " other lines; " + dlogHeap() + "; settings " + status.storage +
                 "; app " + (debugLog.state || "?") + (debugLog.stateAt ? " for " + dlogDuration(Date.now() - debugLog.stateAt) : ""));
@@ -3204,7 +3204,7 @@
         if (!Row && !Switch) return null;
         return el(Group, {key:"troubleshooting", title:tr("Troubleshooting")},
             Switch ? el(Switch, {key:"debugLog", label:tr("Debug logging"),
-                subLabel:tr("Records what Discord and Bettercord do, so a problem can be tracked down. Discord runs a little slower while it's on."),
+                subLabel:tr("Records what Discord and Bettercord Extras do, so a problem can be tracked down. Discord runs a little slower while it's on."),
                 icon:rowIcon(6872, "ClipboardListIcon"), value:!!settings.debugLog, onValueChange:value => { animateLayout(); setSetting("debugLog", value); }}) : null,
             Switch ? el(Switch, {key:"crashScreen", label:tr("Crash screen"), subLabel:tr("After Discord crashes, shows what went wrong, with Copy, Share and Export."),
                 icon:rowIcon(7050, "CircleXIcon"), value:!!settings.crashScreen, onValueChange:value => setSetting("crashScreen", value)}) : null,
@@ -3263,7 +3263,7 @@
                 el(RN.View, {style:{alignItems:"center", gap:6}, accessible:true},
                     popIn("logo", el(RN.View, {style:[s.logo, {overflow:"hidden"}]},
                         RN.Image ? el(RN.Image, {source:{uri:ABOUT_LOGO_URI}, style:{width:64, height:64, borderRadius:32}, resizeMode:"cover"}) : el(Sparkles, {size:"lg", color:"#ffffff"}))),
-                    text("Bettercord " + revision, "heading-lg/bold", "text-strong", {color:"#f2f3f5", fontSize:20, fontWeight:"700"}),
+                    text("Bettercord Extras " + revision, "heading-lg/bold", "text-strong", {color:"#f2f3f5", fontSize:20, fontWeight:"700"}),
                     text(tr("For Discord {version}", {version:DISCORD_VERSION}), "text-sm/medium", "text-muted", {color:"#949ba4", fontSize:14})),
                 el(RN.View, {style:{alignSelf:"stretch", gap:10, marginTop:14}},
                     text(keys.length ? tr("{on} of {total} turned on", {on, total:keys.length}) : tr("No features were patched in."), "text-md/semibold", "text-strong", {color:"#f2f3f5", fontSize:16, fontWeight:"600"}),
@@ -3285,7 +3285,7 @@
                     onPress:() => { try { if (nav && typeof nav.navigate === "function") nav.navigate("BETTERCORD_BACKUP"); } catch (e) { dlog("W", "nav", e); } }}) : null,
                 Row ? el(Row, {key:"lang", label:tr("Language"), subLabel:languageLabel(settings.language), icon:rowIcon(9546, "LanguageIcon"), arrow:true,
                     onPress:() => { try { if (nav && typeof nav.navigate === "function") nav.navigate("BETTERCORD_LANGUAGE"); } catch (e) { dlog("W", "nav", e); } }}) : null,
-                Row ? el(Row, {key:"restart", label:tr("Restart Discord now"), subLabel:tr("Saves settings and cleanly reloads Bettercord."), icon:rowIcon(12177, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null),
+                Row ? el(Row, {key:"restart", label:tr("Restart Discord now"), subLabel:tr("Saves settings and cleanly reloads Bettercord Extras."), icon:rowIcon(12177, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null),
             el(Group, {key:"contributors", title:tr("Contributors")},
                 Row ? el(Row, {key:"ilickft", label:"@ilickft", subLabel:tr("Maintainer, Discord Achievements, and fork fixes."),
                     icon:rowIcon(10850, "UserCircleIcon"), arrow:true, onPress:() => openLink("https://github.com/ilickft")}) : null),
@@ -3293,7 +3293,7 @@
                 linkRow("support", "Support Kevz-ozz", "Original Bettercord creator — visit Kevz-ozz/Bettercord-Patches on GitHub.", UPSTREAM_REPO, 9399, "HeartIcon"),
                 linkRow("changes", "What's new", "Changes in each release.", REPO + "/blob/main/CHANGELOG.md", 11937, "SparklesIcon"),
                 linkRow("issues", "Report a problem", "Opens a new issue on GitHub.", REPO + "/issues/new/choose", 12331, "BugIcon"),
-                linkRow("source", "Source code", "Bettercord on GitHub. Free and open source (GPL-3.0).", REPO, 8124, "LinkExternalSmallIcon")),
+                linkRow("source", "Source code", "Bettercord Extras on GitHub. Free and open source (GPL-3.0).", REPO, 8124, "LinkExternalSmallIcon")),
             troubleshootingGroup(ui),
             footnote("note", "Nothing is tracked, and everything works offline except the features that say they use a service.")];
         return settingsBody(ui, groups);
@@ -3310,14 +3310,14 @@
         if (!React || !RN) return null;
         const choices = [["auto", tr("Same as Discord"), tr("Follows Discord's Language setting.")]].concat(UI_LANGUAGES.map(([code, name, english]) => [code, name, english === name ? null : english]));
         const groups = [
-            radioGroup(ui, "language", "Show Bettercord settings in", "language", true, choices, true),
-            footnote("note", i18n.loading.has(uiLanguage()) ? "Loading the language…" : "Only Bettercord's own settings and messages change. Discord's language is set in Discord's Language settings."),
+            radioGroup(ui, "language", "Show Bettercord Extras settings in", "language", true, choices, true),
+            footnote("note", i18n.loading.has(uiLanguage()) ? "Loading the language…" : "Only Bettercord Extras' own settings and messages change. Discord's language is set in Discord's Language settings."),
             footnote("mt", "Translations other than English are machine-translated; corrections are welcome on GitHub.")];
         return settingsBody(ui, groups);
     }
     // Backup and restore (#68): every Bettercord setting in one small JSON file, so patching again or a new phone doesn't
     // mean setting everything up again. Never includes the ReviewDB sign-in, saved accounts or kept deleted messages.
-    const BACKUP_APP = "Bettercord", BACKUP_FORMAT = 1, BACKUP_MAX_BYTES = 1024 * 1024;
+    const BACKUP_APP = "Bettercord Extras", BACKUP_FORMAT = 1, BACKUP_MAX_BYTES = 1024 * 1024;
     function backupDate(ms) {
         const d = new Date(ms), pad = n => (n < 10 ? "0" : "") + n;
         return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -3358,16 +3358,16 @@
     }
     // A backup, or a plain bettercord-settings.json settings file, read back. Throws a message you can show when it isn't one.
     function backupParse(text) {
-        if (typeof text !== "string" || !text.trim()) throw new Error(tr("That isn't a Bettercord backup."));
+        if (typeof text !== "string" || !text.trim()) throw new Error(tr("That isn't a Bettercord Extras backup."));
         if (text.length > BACKUP_MAX_BYTES) throw new Error(tr("That backup is too large."));
         let data;
-        try { data = JSON.parse(text.trim()); } catch (_) { throw new Error(tr("That isn't a Bettercord backup.")); }
-        if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(tr("That isn't a Bettercord backup."));
+        try { data = JSON.parse(text.trim()); } catch (_) { throw new Error(tr("That isn't a Bettercord Extras backup.")); }
+        if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(tr("That isn't a Bettercord Extras backup."));
         const wrapped = (data.app === BACKUP_APP || data.app === "Bettercord") && data.settings && typeof data.settings === "object" && !Array.isArray(data.settings);
-        if (wrapped && typeof data.format === "number" && data.format > BACKUP_FORMAT) throw new Error(tr("This backup is from a newer Bettercord. Update Bettercord to restore it."));
+        if (wrapped && typeof data.format === "number" && data.format > BACKUP_FORMAT) throw new Error(tr("This backup is from a newer Bettercord Extras. Update Bettercord Extras to restore it."));
         const raw = migrateSettings(Object.assign({}, wrapped ? data.settings : data)), values = {}, defaults = defaultSettings();
         Object.keys(defaults).forEach(key => { const value = acceptedSetting(key, raw[key]); if (value !== undefined) values[key] = value; });
-        if (!Object.keys(values).length) throw new Error(tr("That isn't a Bettercord backup."));
+        if (!Object.keys(values).length) throw new Error(tr("That isn't a Bettercord Extras backup."));
         const people = Array.isArray(wrapped ? data.people : data.userNotifIds) ? (wrapped ? data.people : data.userNotifIds)
             .filter(id => typeof id === "string" && /^\d{17,20}$/.test(id)).slice(0, USER_NOTIF_MAX_IDS) : null;
         let themes = null;
@@ -3463,9 +3463,9 @@
         try { parsed = backupParse(text); }
         catch (error) { showProblem("Couldn't restore", String(error && error.message || error)); return; }
         const on = Object.keys(FEATURE_ICONS).filter(key => features[key] && parsed.values[key] === true).length;
-        const from = parsed.created ? (parsed.version ? tr("Made with Bettercord {version} on {date}.", {version:parsed.version, date:backupDate(parsed.created)}) :
+        const from = parsed.created ? (parsed.version ? tr("Made with Bettercord Extras {version} on {date}.", {version:parsed.version, date:backupDate(parsed.created)}) :
             tr("Made on {date}.", {date:backupDate(parsed.created)})) + " " : "";
-        confirmAction("Restore this backup?", from + pl(on, "{n} feature will be on.", "{n} features will be on.") + " " + tr("Your current Bettercord settings will be replaced."),
+        confirmAction("Restore this backup?", from + pl(on, "{n} feature will be on.", "{n} features will be on.") + " " + tr("Your current Bettercord Extras settings will be replaced."),
             "Restore", () => backupApply(parsed));
     }
     // A short alert that something didn't work, with the reason.
@@ -3538,12 +3538,12 @@
         const clip = reviewUI().clipboard || RN && RN.Clipboard;
         if (!clip || typeof clip.getString !== "function") return;
         Promise.resolve().then(() => clip.getString()).then(text => {
-            if (typeof text !== "string" || !text.trim()) showProblem("Couldn't restore", tr("Your clipboard is empty. Copy a Bettercord backup first."));
+            if (typeof text !== "string" || !text.trim()) showProblem("Couldn't restore", tr("Your clipboard is empty. Copy a Bettercord Extras backup first."));
             else backupConfirm(text);
-        }).catch(() => showProblem("Couldn't restore", tr("Your clipboard is empty. Copy a Bettercord backup first.")));
+        }).catch(() => showProblem("Couldn't restore", tr("Your clipboard is empty. Copy a Bettercord Extras backup first.")));
     }
     function backupReset() {
-        confirmAction("Reset to defaults?", "Every feature turns off and every option goes back to how Bettercord starts. Your themes, people and server edits stay.", "Reset",
+        confirmAction("Reset to defaults?", "Every feature turns off and every option goes back to how Bettercord Extras starts. Your themes, people and server edits stay.", "Reset",
             () => backupApply({values:Object.assign({}, defaultSettings(), {language:settings.language, hiddenFeatures:settings.hiddenFeatures}), people:null, themes:null}, true));
     }
     const BACKUP_DARK = {chip:{flexDirection:"row", alignItems:"center", gap:6, paddingHorizontal:10, paddingVertical:6, borderRadius:14, backgroundColor:"#4e50584d"}};
@@ -3575,11 +3575,11 @@
                 canFile ? backupRow("file", busy === "save" ? "Saving…" : "Save to a file", "Choose where to keep it, like Downloads or Drive.", 5716, "DownloadIcon", backupToFile) : null,
                 backupRow("copy", "Copy to clipboard", "Paste it into a note or a message to yourself.", 5714, "CopyIcon", backupToClipboard)),
             el(Group, {key:"restore", title:tr("Restore")},
-                canFile ? backupRow("open", busy === "restore" ? "Opening…" : "Restore from a file", "Pick a Bettercord backup you saved before.", 9836, "UploadIcon", backupFromFile) : null,
+                canFile ? backupRow("open", busy === "restore" ? "Opening…" : "Restore from a file", "Pick a Bettercord Extras backup you saved before.", 9836, "UploadIcon", backupFromFile) : null,
                 backupRow("paste", "Paste from clipboard", "Restore a backup you copied.", 6872, "ClipboardListIcon", backupFromClipboard)),
             backupIsDefault() ? null : el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "reset", "Reset to defaults", "Turns every feature off and puts every option back.", backupReset, !!busy, true)),
-            footnote("note", "Restoring replaces your Bettercord settings. Your ReviewDB sign-in, saved accounts and kept deleted messages are never included.")];
+            footnote("note", "Restoring replaces your Bettercord Extras settings. Your ReviewDB sign-in, saved accounts and kept deleted messages are never included.")];
         return settingsBody(ui, groups);
     }
     function hasExtensionsFeatures() {
@@ -3592,7 +3592,7 @@
             const custom = (settings.inAppBrandingName || "").trim();
             if (custom) return custom;
         }
-        return "Bettercord";
+        return "Bettercord Extras";
     }
     function settingsSections(orig, self, args) {
         const config = args[0];
@@ -7812,7 +7812,7 @@
         if (step === 0) return el(RN.View, {style:danger.box},
             title(tr("Your account could be suspended or banned")),
             body(tr("Adding hours tells Discord you played games you never played. That breaks Discord's Terms of Service. People have reported accounts suspended for tools that do this, and hours added this way can't be taken back.")),
-            body(tr("Nobody outside Discord knows how likely that is. It could happen right away, weeks later or never. Leaving this off and letting Bettercord play games in the background is much safer.")),
+            body(tr("Nobody outside Discord knows how likely that is. It could happen right away, weeks later or never. Leaving this off and letting Bettercord Extras play games in the background is much safer.")),
             check(0, tr("I understand this breaks Discord's rules.")),
             check(1, tr("I understand my account could be suspended or banned.")),
             check(2, tr("I understand added hours can't be removed.")),
@@ -8685,7 +8685,7 @@
     function fontFileRemove(kind) {
         const k = FONT_FILE_KINDS[kind], owner = kind === "font" ? "systemFont" : "systemEmoji";
         confirmAction(kind === "font" ? "Remove the font?" : "Remove the emoji font?",
-            kind === "font" ? "Bettercord goes back to your phone's font." : "Bettercord goes back to your phone's emojis.", "Remove", () => {
+            kind === "font" ? "Bettercord Extras goes back to your phone's font." : "Bettercord Extras goes back to your phone's emojis.", "Remove", () => {
             fontFileCall(kind, "remove").then(() => {
                 fontFiles[kind] = null; animateLayout(); notify(owner);
                 if (settings[k.source] === "file") setSetting(k.source, "phone");
@@ -8821,9 +8821,9 @@
             kinds.forEach((kind, i) => {
                 steps.push([i ? 600 : 900, () => update({pulse:{who:"smile", id:kind}}), tr(kind === "emoji" ? "You open the emoji picker" : i ? "Then you open the sticker picker" : "You open the sticker picker")],
                     [400, () => { animateLayout(); update({picker:kind}); }],
-                    [1400, () => update({pulse:{who:"pick", id:"p" + kind}}), tr(kind === "emoji" ? "You pick a Nitro emoji from another server. Bettercord unlocks it so there's no lock" :
-                        "You pick a Nitro sticker. Bettercord unlocks it too")],
-                    [500, () => { animateLayout(); send(kind); }, tr(kind === "emoji" ? "Bettercord sends it as {link}, and everyone sees the emoji" : "It's sent as {link} too, and everyone sees the sticker", {link})],
+                    [1400, () => update({pulse:{who:"pick", id:"p" + kind}}), tr(kind === "emoji" ? "You pick a Nitro emoji from another server. Bettercord Extras unlocks it so there's no lock" :
+                        "You pick a Nitro sticker. Bettercord Extras unlocks it too")],
+                    [500, () => { animateLayout(); send(kind); }, tr(kind === "emoji" ? "Bettercord Extras sends it as {link}, and everyone sees the emoji" : "It's sent as {link} too, and everyone sees the sticker", {link})],
                     [1200, () => {}]);
             });
             return steps;
@@ -8906,7 +8906,7 @@
             [700, () => update({text:original.slice(0, 22)})], [250, () => update({text:original})],
             [1300, () => update({pulse:{who:"send", id:siteId}}), tr("You tap Send")],
             [350, () => { animateLayout(); update({text:"", sent:true}); },
-                live ? tr("Bettercord sends it through {service}", {service:service.name}) : tr("{site} is off, so the link is sent as written", {site:site.name})],
+                live ? tr("Bettercord Extras sends it through {service}", {service:service.name}) : tr("{site} is off, so the link is sent as written", {site:site.name})],
             live ? [900, () => { animateLayout(); update({embed:true}); }, tr("Everyone sees the post, with its picture or video")] : null,
             [1600, () => {}]], [siteId, service.id, !!live]);
         const view = watching ? state : {text:"", sent:true, embed:!!live};
@@ -9069,7 +9069,7 @@
             service.lang && lang !== "off" ? footnote("translateNote", service.lang === "pixiv" ? "pixiv shows titles and tags in English, Chinese or Korean." :
                 "The translation shows with the original under it, for everyone in the chat.") : null,
             el(Group, {key:"privacy", title:tr("Privacy")},
-                toggle("clean", tr("Remove tracking from links"), tr("Drops share IDs like ?igsh= and ?si= from the links Bettercord fixes."), rowIcon(10985, "ShieldIcon"), options.clean,
+                toggle("clean", tr("Remove tracking from links"), tr("Drops share IDs like ?igsh= and ?si= from the links Bettercord Extras fixes."), rowIcon(10985, "ShieldIcon"), options.clean,
                     value => fixSetOption(site.id, "clean", value))),
             changed ? el(Group, {key:"manage"}, actionRow(ui, "reset", "Reset to defaults", null, () => {
                 animateLayout(); fixResetOptions(site.id); fixSetChoice(site.id, site.services[0].id); }, !on, true)) : null]);
@@ -10197,8 +10197,8 @@
                 hint:settings.noDeleteLimit ? "When it's full, the oldest is removed first." : null}),
             hasKept || look ? el(Group,{key:"clear",title:tr("Manage")},
                 look ? actionRow(ui,"look","Reset the look","Red at 50% brightness, as Discord draws a highlight.",() => { setSetting("noDeleteColor","default"); setSetting("noDeleteBrightness",50); setHexOpen(false); },!on) : null,
-                hasKept ? actionRow(ui,"clear","Clear kept messages","Removes every deleted message and edit history Bettercord kept, from chat and from this phone. The message log stays.",
-                    () => confirmAction("Clear kept messages?","Every deleted message and edit history Bettercord kept is removed. This can't be undone.","Clear",forgetKept),false,true) : null) : null,
+                hasKept ? actionRow(ui,"clear","Clear kept messages","Removes every deleted message and edit history Bettercord Extras kept, from chat and from this phone. The message log stays.",
+                    () => confirmAction("Clear kept messages?","Every deleted message and edit history Bettercord Extras kept is removed. This can't be undone.","Clear",forgetKept),false,true) : null) : null,
             footnote("note","Tap Dismiss message under a deleted message, or Remove edit history above an edited one, to clear it without restarting.")];
         return settingsBody(ui,groups);
         function toggle(key,label,subLabel,icon) { return switchRow(Switch,key,label,subLabel,icon); }
@@ -11811,7 +11811,7 @@
         return key;
     }
     function hidePlaceTitle(place) {
-        return place === "message" ? tr("Message menu") : place === "menu" ? tr("Profile menu") : place === "settings" ? tr("Settings") : place === "options" ? tr("Bettercord options") : place === "chat" ? tr("Message bar") : place === "attach" ? tr("Attach menu") : place === "dm" ? tr("Direct messages") : place === "messages" ? tr("Messages tab") :
+        return place === "message" ? tr("Message menu") : place === "menu" ? tr("Profile menu") : place === "settings" ? tr("Settings") : place === "options" ? tr("Bettercord Extras options") : place === "chat" ? tr("Message bar") : place === "attach" ? tr("Attach menu") : place === "dm" ? tr("Direct messages") : place === "messages" ? tr("Messages tab") :
             place === "profile" ? tr("Other people's profiles") : place === "server" ? tr("Channel list") : place === "guild" ? tr("Server menu") : place === "details" ? tr("Channel details") : tr("Your profile");
     }
     function hideSpotsText(raw) {
@@ -11850,7 +11850,7 @@
     function askRemoveSpot(key) {
         haptic("IMPACT_LIGHT");
         const name = hideSpotTitle(key), title = tr("Remove this button?");
-        const body = tr("{name} disappears right away. You can bring it back any time in Bettercord, under Remove anything.", {name});
+        const body = tr("{name} disappears right away. You can bring it back any time in Bettercord Extras, under Remove anything.", {name});
         const confirm = () => { setSpotHidden(key, true); haptic("IMPACT_MEDIUM"); };
         const alerts = inspectedExport(5941, "default");
         if (alerts && typeof alerts.show === "function") {
@@ -13358,7 +13358,7 @@
             bgKeepAliveDetach();
             return;
         }
-        const title = tr("Bettercord");
+        const title = tr("Bettercord Extras");
         const content = questBusy && quest.running ? tr("Now: {name}.", {name:quest.running.name}) :
             questBusy ? tr("Quest Completer") :
             badgeBusy && badges.current ? tr("Playing {name}", {name:badges.current.game.name}) :
@@ -14040,7 +14040,7 @@
             youBarParts = {Button, Icon, style:{width:size, height:size}};
         }
         const nameplate = !!(props && props.hasNameplate);
-        return el(youBarParts.Button, {hasNameplate:nameplate, hasBadge:false, accessibilityLabel:tr("Bettercord settings"), onPress:openSettings,
+        return el(youBarParts.Button, {hasNameplate:nameplate, hasBadge:false, accessibilityLabel:tr("Bettercord Extras settings"), onPress:openSettings,
             icon:el(youBarParts.Icon, {size:"custom", style:youBarParts.style, color:nameplate ? "white" : undefined})});
     }
     // Opens Bettercord settings, not Discord's. openUserSettings (6801) opens the settings navigator on the screen it's
@@ -14643,7 +14643,7 @@
         let data = null;
         try { data = typeof text === "string" && text.length <= BACKUP_MAX_BYTES ? JSON.parse(text) : null; } catch (_) { data = null; }
         if (!data || data.kind !== ACCOUNTS_KIND || typeof data.format !== "number" || data.format > ACCOUNTS_FORMAT || !Array.isArray(data.accounts))
-            return {error:tr("That isn't a Bettercord accounts export.")};
+            return {error:tr("That isn't a Bettercord Extras accounts export.")};
         const store = accountsReady(), tokens = accountTokens();
         if (!store || !tokens || typeof store.initialize !== "function") return {error:tr("Try again in a moment.")};
         const state = store.getState() || {}, saved = Array.isArray(state.users) ? state.users.slice() : [];
@@ -14782,7 +14782,7 @@
                 switchRow(Switch, "accountSwitcherYouBar", "Button on the profile bar", "Shows a Switch accounts button next to the notifications bell on the bottom bar.", rowIcon(10850, "UserCircleIcon"))),
             el(Group, {key:"shared", title:tr("Every account")},
                 switchRow(Switch, "accountSwitcherNotify", "Notifications from every account", "Get notifications for all your saved accounts, not just the one you're using. Each one shows which account it's for.", rowIcon(9172, "BellIcon")),
-                switchRow(Switch, "accountSwitcherShare", "Same theme on every account", "Your theme and Nitro theme follow you when you switch. Bettercord settings are always shared.", rowIcon(16653, "PaintPaletteIcon"))),
+                switchRow(Switch, "accountSwitcherShare", "Same theme on every account", "Your theme and Nitro theme follow you when you switch. Bettercord Extras settings are always shared.", rowIcon(16653, "PaintPaletteIcon"))),
             footnote("note", "Tap your avatar on the You tab, or hold the You tab, to switch from anywhere. Hold an account above to remove it.")];
         return settingsBody(ui, groups);
     }
@@ -16653,7 +16653,7 @@
                 [700, () => update({menu:true})],
                 [1800, () => update({pulse:{who:"translate", id:"tap"}}), tr("And tap Translate")],
                 [600, () => update({menu:false, held:false, busy:true})]);
-            else steps.push([1400, () => update({busy:true}), tr("Bettercord sees it's not in {language} and translates it on its own", {language:target})]);
+            else steps.push([1400, () => update({busy:true}), tr("Bettercord Extras sees it's not in {language} and translates it on its own", {language:target})]);
             steps.push([1600, () => update({busy:false, done:true}), tr("Now it reads in {language}", {language:target})]);
             if (settings.translateNote || settings.translateOriginal) steps.push([300, () => {},
                 tr(settings.translateOriginal ? "The note under it says what it was in, with the original quoted below" : "The small note under it says what language it was in")]);
@@ -17895,17 +17895,17 @@
         return customThemesActiveEntry() || (features.amoledPreset && enabled("amoledPreset") ? amoledThemeSpec() : null) || (features.materialYou ? myThemeSpec() : null);
     }
     const BUILTIN_THEMES = [
-        {id:"builtin-catppuccin", name:"Catppuccin Mocha", authors:"Bettercord", rawColors:{PRIMARY_600:"#1e1e2e", PRIMARY_630:"#181825", PRIMARY_660:"#11111b", PRIMARY_700:"#11111b", BRAND_500:"#cba6f7"},
+        {id:"builtin-catppuccin", name:"Catppuccin Mocha", authors:"Bettercord Extras", rawColors:{PRIMARY_600:"#1e1e2e", PRIMARY_630:"#181825", PRIMARY_660:"#11111b", PRIMARY_700:"#11111b", BRAND_500:"#cba6f7"},
             semanticColors:{BACKGROUND_PRIMARY:["#1e1e2e"], BACKGROUND_SECONDARY:["#181825"], BACKGROUND_TERTIARY:["#11111b"], BACKGROUND_MOBILE_PRIMARY:["#1e1e2e"], BACKGROUND_MOBILE_SECONDARY:["#181825"], CHAT_BACKGROUND:["#1e1e2e"], CARD_BACKGROUND_DEFAULT:["#181825"], TEXT_NORMAL:["#cdd6f4"], TEXT_MUTED:["#a6adc8"], HEADER_PRIMARY:["#cdd6f4"]}},
-        {id:"builtin-nord", name:"Nord Frost", authors:"Bettercord", rawColors:{PRIMARY_600:"#2e3440", PRIMARY_630:"#272c36", PRIMARY_660:"#242933", PRIMARY_700:"#242933", BRAND_500:"#88c0d0"},
+        {id:"builtin-nord", name:"Nord Frost", authors:"Bettercord Extras", rawColors:{PRIMARY_600:"#2e3440", PRIMARY_630:"#272c36", PRIMARY_660:"#242933", PRIMARY_700:"#242933", BRAND_500:"#88c0d0"},
             semanticColors:{BACKGROUND_PRIMARY:["#2e3440"], BACKGROUND_SECONDARY:["#272c36"], BACKGROUND_TERTIARY:["#242933"], BACKGROUND_MOBILE_PRIMARY:["#2e3440"], BACKGROUND_MOBILE_SECONDARY:["#272c36"], CHAT_BACKGROUND:["#2e3440"], CARD_BACKGROUND_DEFAULT:["#3b4252"], TEXT_NORMAL:["#eceff4"], TEXT_MUTED:["#d8dee9"], HEADER_PRIMARY:["#eceff4"]}},
-        {id:"builtin-tokyo", name:"Tokyo Night", authors:"Bettercord", rawColors:{PRIMARY_600:"#1a1b26", PRIMARY_630:"#16161e", PRIMARY_660:"#13131a", PRIMARY_700:"#13131a", BRAND_500:"#7aa2f7"},
+        {id:"builtin-tokyo", name:"Tokyo Night", authors:"Bettercord Extras", rawColors:{PRIMARY_600:"#1a1b26", PRIMARY_630:"#16161e", PRIMARY_660:"#13131a", PRIMARY_700:"#13131a", BRAND_500:"#7aa2f7"},
             semanticColors:{BACKGROUND_PRIMARY:["#1a1b26"], BACKGROUND_SECONDARY:["#16161e"], BACKGROUND_TERTIARY:["#13131a"], BACKGROUND_MOBILE_PRIMARY:["#1a1b26"], BACKGROUND_MOBILE_SECONDARY:["#16161e"], CHAT_BACKGROUND:["#1a1b26"], CARD_BACKGROUND_DEFAULT:["#24283b"], TEXT_NORMAL:["#c0caf5"], TEXT_MUTED:["#9aa5ce"], HEADER_PRIMARY:["#c0caf5"]}},
-        {id:"builtin-rosepine", name:"Rose Pine", authors:"Bettercord", rawColors:{PRIMARY_600:"#191724", PRIMARY_630:"#1f1d2e", PRIMARY_660:"#14121d", PRIMARY_700:"#14121d", BRAND_500:"#ebbcba"},
+        {id:"builtin-rosepine", name:"Rose Pine", authors:"Bettercord Extras", rawColors:{PRIMARY_600:"#191724", PRIMARY_630:"#1f1d2e", PRIMARY_660:"#14121d", PRIMARY_700:"#14121d", BRAND_500:"#ebbcba"},
             semanticColors:{BACKGROUND_PRIMARY:["#191724"], BACKGROUND_SECONDARY:["#1f1d2e"], BACKGROUND_TERTIARY:["#14121d"], BACKGROUND_MOBILE_PRIMARY:["#191724"], BACKGROUND_MOBILE_SECONDARY:["#1f1d2e"], CHAT_BACKGROUND:["#191724"], CARD_BACKGROUND_DEFAULT:["#26233a"], TEXT_NORMAL:["#e0def4"], TEXT_MUTED:["#908caa"], HEADER_PRIMARY:["#e0def4"]}},
-        {id:"builtin-gruvbox", name:"Gruvbox Dark", authors:"Bettercord", rawColors:{PRIMARY_600:"#1d2021", PRIMARY_630:"#282828", PRIMARY_660:"#17191a", PRIMARY_700:"#17191a", BRAND_500:"#fabd2f"},
+        {id:"builtin-gruvbox", name:"Gruvbox Dark", authors:"Bettercord Extras", rawColors:{PRIMARY_600:"#1d2021", PRIMARY_630:"#282828", PRIMARY_660:"#17191a", PRIMARY_700:"#17191a", BRAND_500:"#fabd2f"},
             semanticColors:{BACKGROUND_PRIMARY:["#1d2021"], BACKGROUND_SECONDARY:["#282828"], BACKGROUND_TERTIARY:["#17191a"], BACKGROUND_MOBILE_PRIMARY:["#1d2021"], BACKGROUND_MOBILE_SECONDARY:["#282828"], CHAT_BACKGROUND:["#1d2021"], CARD_BACKGROUND_DEFAULT:["#32302f"], TEXT_NORMAL:["#ebdbb2"], TEXT_MUTED:["#a89984"], HEADER_PRIMARY:["#fbf1c7"]}},
-        {id:"builtin-solarized", name:"Solarized Dark", authors:"Bettercord", rawColors:{PRIMARY_600:"#002b36", PRIMARY_630:"#073642", PRIMARY_660:"#00212b", PRIMARY_700:"#00212b", BRAND_500:"#268bd2"},
+        {id:"builtin-solarized", name:"Solarized Dark", authors:"Bettercord Extras", rawColors:{PRIMARY_600:"#002b36", PRIMARY_630:"#073642", PRIMARY_660:"#00212b", PRIMARY_700:"#00212b", BRAND_500:"#268bd2"},
             semanticColors:{BACKGROUND_PRIMARY:["#002b36"], BACKGROUND_SECONDARY:["#073642"], BACKGROUND_TERTIARY:["#00212b"], BACKGROUND_MOBILE_PRIMARY:["#002b36"], BACKGROUND_MOBILE_SECONDARY:["#073642"], CHAT_BACKGROUND:["#002b36"], CARD_BACKGROUND_DEFAULT:["#073642"], TEXT_NORMAL:["#93a1a1"], TEXT_MUTED:["#839496"], HEADER_PRIMARY:["#eee8d5"]}}
     ];
     function customThemesActiveEntry() {
@@ -20485,7 +20485,7 @@
                     Row ? el(Row, {key:"none", label:tr("No removals yet"), disabled:true}) : null),
             removed.history.length ? el(Group, {key:"manage", title:tr("Manage")},
                 actionRow(ui, "clear", "Clear recent alerts", "Empties the list above.", () => { removed.history.length = 0; save(); notify("removedAlerts"); }, false, true)) : null,
-            footnote("note", "Bettercord compares your friends and servers with what it saw last time. Anything you remove or leave on this phone never alerts you, and servers you're only previewing don't count.")];
+            footnote("note", "Bettercord Extras compares your friends and servers with what it saw last time. Anything you remove or leave on this phone never alerts you, and servers you're only previewing don't count.")];
         return settingsBody(ui, groups);
     }
     // Load full-quality images (#108, based on Uncompressed Discord Images by Knewest). The BetterDiscord plugin swaps each
@@ -20949,7 +20949,7 @@
         const start = {phase:0, bytes:COMPRESS_PREVIEW.big};
         const [state, setState] = React.useState(start);
         const story = useStory(active, () => {
-            const steps = [[0, () => setState(start), tr("You attach a video over the size limit")], [900, () => {}, tr("Bettercord makes it smaller to fit")]];
+            const steps = [[0, () => setState(start), tr("You attach a video over the size limit")], [900, () => {}, tr("Bettercord Extras makes it smaller to fit")]];
             for (let i = 1; i <= 6; i++) {
                 const bytes = COMPRESS_PREVIEW.big - (COMPRESS_PREVIEW.big - COMPRESS_PREVIEW.fit) * i / 6;
                 steps.push([170, () => setState({phase:1, bytes})]);
@@ -21865,7 +21865,7 @@
                 {title:tr("Latest message only"), IconComponent:bcIcon(7989, "WarningIcon")}),
             el(Group, {key:"opts", title:tr("When it can't be silent")},
                 switchRow(Switch, "silentEditNotice", "Tell me", "A short message says the edit was sent the normal way.", rowIcon(5718, "CircleInformationIcon"))),
-            footnote("note", "Bettercord sends your new text as a message and deletes the old one, so it has a new time and loses its reactions. Messages with files, stickers or polls are always edited the normal way.")];
+            footnote("note", "Bettercord Extras sends your new text as a message and deletes the old one, so it has a new time and loses its reactions. Messages with files, stickers or polls are always edited the normal way.")];
         return settingsBody(ui, groups);
     }
     function LocalEditSettings() {
@@ -22773,7 +22773,7 @@
             return tr("Stage channels require you to be a Speaker before you can share your screen.");
         }
         if (diag && !diag.fgsRunning) {
-            if (!diag.postNotifications) return tr("Android blocked the screen-share service because notifications are off for Bettercord. Enable notifications in Android App Info.");
+            if (!diag.postNotifications) return tr("Android blocked the screen-share service because notifications are off for Bettercord Extras. Enable notifications in Android App Info.");
             return tr("Android Foreground Service did not start (SDK {sdk}, mic={mic}). Rejoin the call or grant microphone/notification permission.", {sdk:diag.sdkInt || "?", mic:diag.recordAudio ? "on" : "off"});
         }
         return tr("This server channel does not grant Video / Stream permission to your role.");
@@ -23366,7 +23366,7 @@
             statusCard("hero", dlogHeap() + (debugLog.health ? " \u00b7 " + tr("Longest JS stall: {ms} ms", {ms:Math.max(0, debugLog.health.worst)}) : ""),
                 {title:on ? tr("Performance Booster Active") : tr("Performance & Speed"), IconComponent:bcIcon(11632, "SpeedometerIcon"), accent:on}),
             el(Group, {key:"master", title:tr("Engine")},
-                switchRow(Switch, "performanceBoost", "Performance & Speed Booster", "Master switch for all Bettercord runtime speed optimizations.", rowIcon(11632, "SpeedometerIcon"))),
+                switchRow(Switch, "performanceBoost", "Performance & Speed Booster", "Master switch for all Bettercord Extras runtime speed optimizations.", rowIcon(11632, "SpeedometerIcon"))),
             el(Group, {key:"boosts", title:tr("Optimizations")},
                 switchRow(Switch, "perfStopTrackers", "Stop scroll & viewability trackers", "No-ops Discord's TelemetryRing, ImpressionStore, Shop card impressions, and Survey fetches during scrolling.", rowIcon(10985, "ShieldIcon")),
                 switchRow(Switch, "perfFreezeMedia", "Pause idle GIFs, emojis & stickers", "Stops background decoding of looping GIFs, animated emojis, and stickers until you interact with them.", rowIcon(10180, "GifIcon")),
@@ -24397,9 +24397,9 @@
     const CUSTOM_RPC_APP_ID = "1054951789318909972";
     const customRPCState = {disp:null, subscribed:false, startedAt:Date.now(), active:false, timer:null, assets:new Map(), inflight:new Set()};
     const CUSTOM_RPC_PRESETS = [
-        ["gaming", "Gaming", 0, "Bettercord Mobile", "Exploring custom patches", "In Discord"],
+        ["gaming", "Gaming", 0, "Bettercord Extras Mobile", "Exploring custom patches", "In Discord"],
         ["listening", "Listening", 2, "Lo-Fi Beats", "Chill study mix", "On Android"],
-        ["coding", "Coding", 0, "Visual Studio Code", "Building Bettercord", "Writing TypeScript"],
+        ["coding", "Coding", 0, "Visual Studio Code", "Building Bettercord Extras", "Writing TypeScript"],
         ["streaming", "Streaming", 1, "Live Stream", "Hanging out with chat", "Twitch"],
         ["watching", "Watching", 3, "Late Night Movies", "Now playing", "On Android"],
         ["afk", "AFK", 3, "Away from phone", "Be right back", "DMs open"]
@@ -24512,7 +24512,7 @@
                 return;
             }
             const appId = customRPCAppIdValue();
-            const name = (settings.customRPCName || "").trim() || "Bettercord";
+            const name = (settings.customRPCName || "").trim() || "Bettercord Extras";
             const type = [0, 1, 2, 3, 5].includes(Number(settings.customRPCType)) ? Number(settings.customRPCType) : 0;
             const activity = {application_id:appId, name, type, flags:0};
             const details = customRPCExpandVars((settings.customRPCDetails || "").trim());
@@ -24575,7 +24575,7 @@
     function CustomRPCSettings() {
         useSettings("customRPC");
         useLanguage();
-        const [nameDraft, setNameDraft] = React.useState(settings.customRPCName || "Bettercord");
+        const [nameDraft, setNameDraft] = React.useState(settings.customRPCName || "Bettercord Extras");
         const [detailsDraft, setDetailsDraft] = React.useState(settings.customRPCDetails || "");
         const [stateDraft, setStateDraft] = React.useState(settings.customRPCState || "");
         const [largeImgDraft, setLargeImgDraft] = React.useState(settings.customRPCLargeImg || "");
@@ -24597,14 +24597,14 @@
         const on = enabled("customRPC"), Group = ui.TableRowGroup || RN.View, Row = ui.TableRow;
         const vis = customRPCVisibility();
         const profiles = customRPCParseProfiles();
-        const previewTitle = customRPCTypeTitle(Number(settings.customRPCType)) + " " + ((settings.customRPCName || "").trim() || "Bettercord");
+        const previewTitle = customRPCTypeTitle(Number(settings.customRPCType)) + " " + ((settings.customRPCName || "").trim() || "Bettercord Extras");
         const partyText = settings.customRPCPartyCur > 0 && settings.customRPCPartyMax >= settings.customRPCPartyCur ?
             " (" + settings.customRPCPartyCur + " of " + settings.customRPCPartyMax + ")" : "";
         const btnCount = (settings.customRPCBtn1Label && settings.customRPCBtn1Url ? 1 : 0) + (settings.customRPCBtn2Label && settings.customRPCBtn2Url ? 1 : 0);
         const previewLines = [settings.customRPCDetails, (settings.customRPCState || "") + partyText, btnCount ? pl(btnCount, "{n} button", "{n} buttons") : ""]
             .filter(x => x && x.trim()).join(" \u00b7 ") || tr("Rich Presence Studio ready");
         const saveFields = () => {
-            const cleanName = nameDraft.trim() || "Bettercord";
+            const cleanName = nameDraft.trim() || "Bettercord Extras";
             setNameDraft(cleanName);
             setSetting("customRPCName", cleanName);
             setSetting("customRPCDetails", detailsDraft.trim());
@@ -24626,7 +24626,7 @@
             reviewToast(reviewUI(), "Rich Presence updated", bcIcon(7299, "CircleCheckIcon"));
         };
         const saveProfile = () => {
-            const cleanName = nameDraft.trim() || "Bettercord";
+            const cleanName = nameDraft.trim() || "Bettercord Extras";
             const next = profiles.filter(p => p.label !== cleanName).slice(0, 11);
             next.unshift({
                 label:cleanName, type:Number(settings.customRPCType) || 0, name:cleanName,
@@ -24735,7 +24735,7 @@
             ]),
             el(Group, {key:"fields", title:tr("Core details")},
                 (ui.TextInput || RN.TextInput) ? el(RN.View, {key:"inputs", style:{paddingHorizontal:14, paddingVertical:10, gap:8}},
-                    renderInput("rpc-name", nameDraft, setNameDraft, tr("App name (e.g. Bettercord)")),
+                    renderInput("rpc-name", nameDraft, setNameDraft, tr("App name (e.g. Bettercord Extras)")),
                     renderInput("rpc-details", detailsDraft, setDetailsDraft, tr("Details line (optional)")),
                     renderInput("rpc-state", stateDraft, setStateDraft, tr("State line (optional)")),
                     Number(settings.customRPCType) === 1 ? renderInput("rpc-stream", streamUrlDraft, setStreamUrlDraft, tr("Twitch or YouTube URL (optional)"), 512) : null) : null),
@@ -25098,7 +25098,7 @@
     function InAppBrandingSettings() {
         useSettings("inAppBranding");
         useLanguage();
-        const [nameDraft, setNameDraft] = React.useState(settings.inAppBrandingName || "Bettercord");
+        const [nameDraft, setNameDraft] = React.useState(settings.inAppBrandingName || "Bettercord Extras");
         const [subDraft, setSubDraft] = React.useState(settings.inAppBrandingSub || "");
         const [compDraft, setCompDraft] = React.useState(settings.inAppBrandingComposer || "");
         const ui = reviewUI();
@@ -25108,7 +25108,7 @@
             el(ui.TextInput, {key, value:val, onChange:t => onVal(String(t || "")), placeholder, maxLength:maxLen || 80}) :
             RN.TextInput ? el(RN.TextInput, {key, value:val, onChangeText:onVal, placeholder, maxLength:maxLen || 80, style:{fontSize:14, padding:10}}) : null;
         const saveBrand = () => {
-            const cleanName = nameDraft.trim() || "Bettercord";
+            const cleanName = nameDraft.trim() || "Bettercord Extras";
             setNameDraft(cleanName);
             setSetting("inAppBrandingName", cleanName);
             setSetting("inAppBrandingSub", subDraft.trim());
@@ -25121,10 +25121,10 @@
             statusCard("prev", (settings.inAppBrandingSub || "").trim() || tr("Settings & Hub custom wordmark"), {title:inAppBrandLabel() + " " + revision, IconComponent:bcIcon(16653, "PaintPaletteIcon"), accent:on}),
             el(Group, {key:"fields", title:tr("Custom text")},
                 (ui.TextInput || RN.TextInput) ? el(RN.View, {key:"in", style:{paddingHorizontal:14, paddingVertical:10, gap:8}},
-                    renderInput("br-name", nameDraft, setNameDraft, tr("Brand name (default: Bettercord)"), 40),
+                    renderInput("br-name", nameDraft, setNameDraft, tr("Brand name (default: Bettercord Extras)"), 40),
                     renderInput("br-sub", subDraft, setSubDraft, tr("Hub subtitle (optional)"), 80),
                     renderInput("br-comp", compDraft, setCompDraft, tr("Chat input placeholder (leave blank for default)"), 80)) : null,
-                actionRow(ui, "save-brand", "Save in-app branding", "Applies live across Bettercord Settings, Hub, and chat composer.", saveBrand, false)),
+                actionRow(ui, "save-brand", "Save in-app branding", "Applies live across Bettercord Extras Settings, Hub, and chat composer.", saveBrand, false)),
             footnote("note", "Changes apply locally without re-patching. For app icon, app name, package name, and notification accent color, use Morphe's Custom branding patch.")
         ].filter(Boolean));
     }
@@ -26017,7 +26017,7 @@
         return {
             id:"bettercord-builtin-amoled",
             name:"Pitch-Black AMOLED",
-            authors:"Bettercord",
+            authors:"Bettercord Extras",
             rawColors:{
                 PRIMARY_600:"#000000", PRIMARY_630:"#000000", PRIMARY_660:"#000000", PRIMARY_700:"#000000",
                 PRIMARY_800:"#000000", PRIMARY_560:"#0a0a0d", PRIMARY_530:"#101014", PRIMARY_500:"#18181f",
@@ -26458,7 +26458,7 @@
                 Row ? el(Row, {key:"feat", label:tr("Features & Patches"), subLabel:tr("{on} of {total} turned on", {on:activeCount, total:keys.length}), icon:rowIcon(16283, "PuzzlePieceIcon"), arrow:true, onPress:go("BETTERCORD_PLUGINS")}) : null,
                 hasExtensionsFeatures() && Row ? el(Row, {key:"ext", label:tr("Extensions & Styling"), subLabel:extensionsSummary(), icon:rowIcon(16653, "PaintPaletteIcon"), arrow:true, onPress:go("BETTERCORD_EXTENSIONS")}) : null,
                 features.quests && Row ? el(Row, {key:"qst", label:tr("Quest Studio"), subLabel:quest.running ? tr("Running: {name}", {name:quest.running.name}) : tr("Live Quest queue, priority & 1-tap reward claim"), icon:rowIcon(14189, "QuestsIcon"), arrow:true, onPress:go("BETTERCORD_QUESTS")}) : null,
-                features.customRPC && Row ? el(Row, {key:"rpc", label:tr("Rich Presence Studio"), subLabel:enabled("customRPC") ? customRPCTypeTitle(Number(settings.customRPCType)) + " " + ((settings.customRPCName || "").trim() || "Bettercord") : tr("Configure images, buttons, timers & saved profiles"), icon:rowIcon(9648, "GameControllerIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMRPC")}) : null),
+                features.customRPC && Row ? el(Row, {key:"rpc", label:tr("Rich Presence Studio"), subLabel:enabled("customRPC") ? customRPCTypeTitle(Number(settings.customRPCType)) + " " + ((settings.customRPCName || "").trim() || "Bettercord Extras") : tr("Configure images, buttons, timers & saved profiles"), icon:rowIcon(9648, "GameControllerIcon"), arrow:true, onPress:go("BETTERCORD_CUSTOMRPC")}) : null),
             el(Group, {key:"data", title:tr("Shortcuts & Logs")},
                 features.privacyQuickPanel && Row ? el(Row, {key:"priv", label:tr("Quick Privacy Controls"), subLabel:tr("Online/Invisible, Activity Sharing, Hide Typing & Stealth"), icon:rowIcon(10985, "ShieldIcon"), arrow:true, onPress:go("BETTERCORD_PRIVACYPANEL")}) : null,
                 features.favoriteChannels && Row ? el(Row, {key:"favch", label:tr("Favorite Channels"), subLabel:pl(favoriteChannelsParse().length, "{n} channel pinned", "{n} channels pinned"), icon:rowIcon(9981, "StarIcon"), arrow:true, onPress:go("BETTERCORD_FAVORITECHANNELS")}) : null,
@@ -26469,8 +26469,8 @@
             el(Group, {key:"sys", title:tr("System")},
                 Row ? el(Row, {key:"health", label:tr("Patch Health & Self-Test"), subLabel:patchHealthSummary(), icon:rowIcon(7299, "CircleCheckIcon"), arrow:true, onPress:go("BETTERCORD_HEALTH")}) : null,
                 features.performanceBoost && Row ? el(Row, {key:"perf", label:tr("Performance & Speed"), subLabel:dlogHeap(), icon:rowIcon(11632, "SpeedometerIcon"), arrow:true, onPress:go("BETTERCORD_PERFORMANCE")}) : null,
-                Row ? el(Row, {key:"backup", label:tr("Backup and restore"), subLabel:backup.last ? backupAgo() : tr("Export or import all Bettercord settings."), icon:rowIcon(5716, "DownloadIcon"), arrow:true, onPress:go("BETTERCORD_BACKUP")}) : null,
-                Row ? el(Row, {key:"restart", label:tr("Restart Discord now"), subLabel:tr("Saves settings and cleanly reloads Bettercord."), icon:rowIcon(12177, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null)
+                Row ? el(Row, {key:"backup", label:tr("Backup and restore"), subLabel:backup.last ? backupAgo() : tr("Export or import all Bettercord Extras settings."), icon:rowIcon(5716, "DownloadIcon"), arrow:true, onPress:go("BETTERCORD_BACKUP")}) : null,
+                Row ? el(Row, {key:"restart", label:tr("Restart Discord now"), subLabel:tr("Saves settings and cleanly reloads Bettercord Extras."), icon:rowIcon(12177, "ArrowsUpDownIcon"), onPress:reopenDiscord}) : null)
         ].filter(Boolean));
     }
 
@@ -27433,7 +27433,7 @@
                 extRow("materialYou", "BETTERCORD_MATERIALYOU", "Material You Colors", "Dynamic wallpaper palette across light and dark modes.", 16653, "PaintPaletteIcon"),
                 features.nitroThemes && Switch ? switchRow(Switch, "nitroThemes", "Unlock Nitro Gradient Themes", "Use Discord's built-in gradient themes locally without Nitro.", rowIcon(11937, "SparklesIcon")) : null),
             el(Group, {key:"icons", title:tr("Icons & App Branding")},
-                extRow("inAppBranding", "BETTERCORD_INAPPBRANDING", "Custom In-App Branding", "Customize Bettercord's Settings title, Hub wordmark, and composer placeholder.", 16653, "PaintPaletteIcon"),
+                extRow("inAppBranding", "BETTERCORD_INAPPBRANDING", "Custom In-App Branding", "Customize Bettercord Extras' Settings title, Hub wordmark, and composer placeholder.", 16653, "PaintPaletteIcon"),
                 extRow("iconPacks", "BETTERCORD_ICONPACKS", "Icon Packs", "Swap Discord's icons with community icon packs or custom packs.", 11634, "ImageSparkleIcon"),
                 features.appIcons && Switch ? switchRow(Switch, "appIcons", "Unlock App Icons", "Use any Discord launcher icon without Nitro.", rowIcon(8609, "AppsIcon")) : null),
             el(Group, {key:"type", title:tr("Typography & Emojis")},
@@ -30526,7 +30526,7 @@
         // leaving the module stock) instead of crashing the app at call time.
         function replacementFor(operation, orig) {
             if (typeof operation !== "function" || typeof orig !== "function")
-                throw new Error("Bettercord: unusable export binding for hook");
+                throw new Error("Bettercord Extras: unusable export binding for hook");
             return function () { return operation(orig, this === proxy ? exports : this, arguments); };
         }
         // Only read explicitly identified export keys, never enumerate or invoke unrelated getters.
@@ -30597,7 +30597,7 @@
             dlog("E", "hooks", "module " + id + ": " + dlogText(error));
             try { debugLog.hookFailed.set(id, String(error && error.message || error)); } catch (_) { void _; }
             if (global.console && typeof global.console.warn === "function")
-                global.console.warn("[Bettercord] Hook unavailable", String(error));
+                global.console.warn("[Bettercord Extras] Hook unavailable", String(error));
         }
     }
     function decorateDefine(define) {

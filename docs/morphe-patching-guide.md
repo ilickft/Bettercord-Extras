@@ -1,17 +1,17 @@
-# Morphe Patching Guide (Bettercord & Any Android App)
+# Morphe Patching Guide (Bettercord Extras & Any Android App)
 
-This workspace includes everything required to develop, inspect, compile, verify, and ship Morphe patches both for **Discord (Bettercord)** and for **any other Android APK/APKM**.
+This workspace includes everything required to develop, inspect, compile, verify, and ship Morphe patches both for **Discord (Bettercord Extras)** and for **any other Android APK/APKM**.
 
 ## Workspace Layout
 
-- `Better-cord/` — Bettercord patch suite for **Discord 352.17 - Stable**:
+- `Bettercord-Extras/` — Bettercord Extras patch suite for **Discord 352.17 - Stable**:
   - `patches/src/main/kotlin/app/bettercord/patches/` — Bytecode & resource patches (`DiscordPatches.kt`, `MediaPatches.kt`, `PrivacyPatches.kt`, `BrandingPatches.kt`, `PasskeyPatches.kt`)
   - `extensions/` — On-device Android DEX extensions (`compat_relocate.kt` strips/relocates Kotlin helper dependencies so extensions have zero host `kotlin/` stdlib conflicts)
-  - `patches/src/main/resources/bettercord/bootstrap.js` + `i18n/` — Bettercord offline React Native runtime and all 29 localized language packs
+  - `patches/src/main/resources/bettercord/bootstrap.js` + `i18n/` — Bettercord Extras offline React Native runtime and all 29 localized language packs
   - `scripts/build.py` — Builds extensions -> `.mpe`, compiles `HbcPrelude`, bundles all patches -> `patches/build/libs/patches-*.mpp`
   - `scripts/verify_apk.py` — Runs `morphe-cli` against a stock APKM and validates DEX/HBC98/manifest integrity with `VerifyApkKt` & `PrivacyTestKt`
   - `scripts/hbc/port_check.py` — Verifies every Metro module ID and HBC98 privacy target against a target `index.android.bundle`
-  - `tests/ui/shot.cjs` — Renders every Bettercord UI screen and Discord integration scene in headless Chromium with Discord's own icons, fonts, and color tokens
+  - `tests/ui/shot.cjs` — Renders every Bettercord Extras UI screen and Discord integration scene in headless Chromium with Discord's own icons, fonts, and color tokens
 - `morphe-kit/` — Universal toolkit for **any** Android app:
   - `inspect_app.py` — Extracts DEX files from `.apk` / `.apkm` and runs `DexInspectKt` (`methods`, `body`, `callers`, `strings`)
   - `new_patch_project.py` — Scaffolds a standalone Morphe `.mpp` + `morphe-cli` build/patch project for any package name

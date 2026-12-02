@@ -777,7 +777,7 @@ def build():
         "--output", dex, classes)
     # Same JVM classes + classes.dex layout and manifest keys as the official plugin.
     manifest = "\r\n".join([
-        "Manifest-Version: 1.0", "Name: Bettercord",
+        "Manifest-Version: 1.0", "Name: Bettercord Extras",
         "Description: Extra features and privacy options for Discord on Android.",
         f"Version: {VERSION}", "Patcher-Version: 1.15.0",
         "Source: https://github.com/ilickft/Bettercord-Extras",
@@ -853,7 +853,7 @@ def generate_patches_markdown():
     patches = plist.get("patches", [])
     version = plist.get("version", VERSION)
     lines = [
-        f"# Bettercord Patches (`v{version}`)",
+        f"# Bettercord Extras Patches (`v{version}`)",
         "",
         f"Total patches: **{len(patches)}** — target app: `com.discord` (Discord Android `352.17`).",
         "",

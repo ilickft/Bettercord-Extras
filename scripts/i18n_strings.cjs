@@ -196,7 +196,7 @@ for (let i = 0; i < tokens.length - 1; i++) {
             }
         });
     }
-    out.forEach(value => { if (/[A-Za-z]/.test(value) && value !== 'Bettercord' && value !== 'Bettercord') found.add(value); });
+    out.forEach(value => { if (/[A-Za-z]/.test(value) && value !== 'Bettercord' && value !== 'Bettercord Extras') found.add(value); });
 }
 
 // Components that take their texts as object props and pass them through tr() inside:

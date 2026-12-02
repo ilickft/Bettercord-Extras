@@ -236,13 +236,13 @@ object Diagnostics {
 
     private fun header(out: java.lang.StringBuilder, kind: String) {
         val now = System.currentTimeMillis()
-        out.append("Bettercord crash report\n==================\n")
+        out.append("Bettercord Extras crash report\n==================\n")
         line(out, "Kind", kind)
         line(out, "When", stamp(now) + " (" + zone() + ")")
         line(out, "Discord open for", duration(now - startedAt))
         val c = app
         if (c != null) {
-            line(out, "Bettercord", bettercordRevision(c))
+            line(out, "Bettercord Extras", bettercordRevision(c))
             line(out, "Discord", discordVersion(c))
         }
     }
@@ -258,8 +258,8 @@ object Diagnostics {
     /** Everything about the phone, Discord and Bettercord that can matter: shared by crash reports and Bettercord's log export. */
     private fun details(out: java.lang.StringBuilder) {
         val c = app ?: return
-        section(out, "Discord and Bettercord")
-        line(out, "Bettercord", bettercordRevision(c))
+        section(out, "Discord and Bettercord Extras")
+        line(out, "Bettercord Extras", bettercordRevision(c))
         line(out, "Discord", discordVersion(c))
         line(out, "Package", c.packageName)
         line(out, "Installed by", try { installer(c) } catch (_: Throwable) { null })
@@ -326,9 +326,9 @@ object Diagnostics {
             line(out, "Data saver", when (net.restrictBackgroundStatus) { 3 -> "on"; 2 -> "on, Discord allowed"; else -> "off" })
             line(out, "Time zone", zone())
         } catch (_: Throwable) { }
-        section(out, "Bettercord settings")
+        section(out, "Bettercord Extras settings")
         out.append(bettercordSettings(c))
-        section(out, "Bettercord debug log")
+        section(out, "Bettercord Extras debug log")
         out.append(logText(c))
     }
 
@@ -821,7 +821,7 @@ object Diagnostics {
             val chips = LinearLayout(activity)
             chips.orientation = LinearLayout.VERTICAL
             chips.setPadding(0, dp(12), 0, 0)
-            for (pair in arrayOf(arrayOf("Bettercord", field(report, "Bettercord")), arrayOf("Discord", field(report, "Discord")),
+            for (pair in arrayOf(arrayOf("Bettercord Extras", field(report, "Bettercord Extras").ifEmpty { field(report, "Bettercord") }), arrayOf("Discord", field(report, "Discord")),
                     arrayOf(Build.MANUFACTURER, Build.MODEL + " · Android " + Build.VERSION.RELEASE))) {
                 if (pair[1].length == 0) continue
                 val chip = LinearLayout(activity)
@@ -875,7 +875,7 @@ object Diagnostics {
             }
             button(s.optString("copy"), NEUTRAL, Runnable {
                 val clip = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clip.setPrimaryClip(ClipData.newPlainText("Bettercord crash report", cap(report, MAX_CLIP)))
+                clip.setPrimaryClip(ClipData.newPlainText("Bettercord Extras crash report", cap(report, MAX_CLIP)))
                 if (Build.VERSION.SDK_INT < 33) Toast.makeText(activity, s.optString("copied"), Toast.LENGTH_SHORT).show()
             })
             button(s.optString("share"), NEUTRAL, Runnable { share(activity, report) })
@@ -922,7 +922,7 @@ object Diagnostics {
     private fun share(activity: Activity, report: String) {
         val send = Intent(Intent.ACTION_SEND)
         send.type = "text/plain"
-        send.putExtra(Intent.EXTRA_SUBJECT, "Bettercord crash report")
+        send.putExtra(Intent.EXTRA_SUBJECT, "Bettercord Extras crash report")
         send.putExtra(Intent.EXTRA_TEXT, cap(report, MAX_SHARED))
         activity.startActivity(Intent.createChooser(send, null))
     }

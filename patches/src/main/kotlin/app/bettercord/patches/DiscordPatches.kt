@@ -47,7 +47,7 @@ internal fun PatchBuilder<*>.section(name: String) {
 /** The runtime version recorded next to the injected prelude, read from bootstrap.js itself. */
 private fun runtimeRevision(source: String): String =
     Regex("""const revision\s*=\s*"([^"]+)"""").find(source)?.groupValues?.get(1)
-        ?: throw PatchException("Bettercord runtime revision missing")
+        ?: throw PatchException("Bettercord Extras runtime revision missing")
 
 // Reset per run: Manager can reuse a loaded bundle for multiple selections.
 private var pickerSelected = false
@@ -133,7 +133,7 @@ private val runtimeAssets = rawResourcePatch {
     finalize {
         val bootstrap = object {}.javaClass.getResourceAsStream("/bettercord/bootstrap.js")
             ?.bufferedReader()?.use { it.readText() }
-            ?: throw PatchException("Bettercord runtime asset missing from bundle")
+            ?: throw PatchException("Bettercord Extras runtime asset missing from bundle")
         val asset = get("assets/bettercord/bootstrap.js", false)
         asset.parentFile.mkdirs()
         val selected = bootstrap.replace(
@@ -248,13 +248,13 @@ internal fun pinPackagedDiscordBundle(method: app.morphe.patcher.util.proxy.muta
 private val i18nAssets = rawResourcePatch {
     execute {
         val index = object {}.javaClass.getResourceAsStream("/bettercord/i18n/index.txt")?.bufferedReader()?.use { it.readText() }
-            ?: throw PatchException("Bettercord language list missing from bundle")
+            ?: throw PatchException("Bettercord Extras language list missing from bundle")
         val folder = get("assets/bettercord/i18n", false)
         folder.mkdirs()
         for (code in index.lines().map { it.trim() }.filter { it.isNotEmpty() }) {
             if (!Regex("^[A-Za-z-]{2,10}$").matches(code)) throw PatchException("Bad language code $code")
             val bytes = object {}.javaClass.getResourceAsStream("/bettercord/i18n/$code.json")?.use { it.readBytes() }
-                ?: throw PatchException("Bettercord language $code missing from bundle")
+                ?: throw PatchException("Bettercord Extras language $code missing from bundle")
             java.io.File(folder, "$code.json").writeBytes(bytes)
         }
     }
@@ -413,8 +413,8 @@ private val screenshareForegroundServiceFix = bytecodePatch {
 
 @Suppress("unused")
 val bettercordSettings = bytecodePatch(
-    name = "Bettercord settings",
-    description = "Adds Bettercord to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature."
+    name = "Bettercord Extras settings",
+    description = "Adds Bettercord Extras to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature."
 ) {
     compatibleWith(discord)
     section(CORE)
@@ -484,7 +484,7 @@ val localEdit = bundledPlugin("localEdit", "Edit messages on this phone",
 
 @Suppress("unused")
 val hypeSquad = bundledPlugin("hypeSquad", "HypeSquad house",
-    "Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Bettercord settings. Discord limits how often you can change house.")
+    "Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Bettercord Extras settings. Discord limits how often you can change house.")
 
 @Suppress("unused")
 val customIdle = bundledPlugin("customIdle", "Custom idle time",
@@ -676,7 +676,7 @@ val cleanComposer = bundledPlugin("cleanComposer", "Clean chat input buttons",
 
 @Suppress("unused")
 val friendInvites = bundledPlugin("friendInvites", "Direct friend invite links",
-    "Create, share, and revoke direct discord.gg friend invite links straight from Bettercord settings.")
+    "Create, share, and revoke direct discord.gg friend invite links straight from Bettercord Extras settings.")
 
 @Suppress("unused")
 val quoteForward = bundledPlugin("quoteForward", "Quote & forward anywhere",
@@ -854,7 +854,7 @@ internal fun requireUnpatched(method: app.morphe.patcher.util.proxy.mutableTypes
             as? com.android.tools.smali.dexlib2.iface.reference.MethodReference)?.definingClass
     } ?: emptyList()
     if (strings.any { it.startsWith(marker) } || calls.any { it.startsWith("Lapp/bettercord/") })
-        throw PatchException("${method.definingClass}->${method.name} already has a Bettercord guard; each method may only get one")
+        throw PatchException("${method.definingClass}->${method.name} already has a Bettercord Extras guard; each method may only get one")
 }
 
 // Each feature is its own selectable patch, bundled offline in the Bettercord runtime.
@@ -1205,15 +1205,15 @@ val messageGestures = bundledPlugin("gestures", "Double-tap to reply",
 
 @Suppress("unused")
 val removeAnything = bundledPlugin("hideAnything", "Remove anything",
-    "Tap a button you never use to remove it, right where it is: turn on removal mode, then tap the red X on the voice message, attach, gift, call, video, search, Quests, Shop or Nitro buttons, the Quests banner, attach menu items, message menu rows and quick reactions, profile menu items, Settings rows and more. Bring them back any time in Bettercord.")
+    "Tap a button you never use to remove it, right where it is: turn on removal mode, then tap the red X on the voice message, attach, gift, call, video, search, Quests, Shop or Nitro buttons, the Quests banner, attach menu items, message menu rows and quick reactions, profile menu items, Settings rows and more. Bring them back any time in Bettercord Extras.")
 
 @Suppress("unused")
 val validUser = bundledPlugin("validUser", "Fix unknown mentions",
     "@unknown-user mentions are looked up and show the person's name. Based on ValidUser by fshin, o.oer and kmmiio99o.")
 
 @Suppress("unused")
-val youBarSettings = bundledPlugin("youBarSettings", "Bettercord button on profile bar",
-    "A shortcut to Bettercord settings, next to the notifications bell.")
+val youBarSettings = bundledPlugin("youBarSettings", "Bettercord Extras button on profile bar",
+    "A shortcut to Bettercord Extras settings, next to the notifications bell.")
 
 @Suppress("unused")
 val bringBackTenorGifs = bundledPlugin("tenorGifs", "Bring back Tenor GIFs",
@@ -1320,7 +1320,7 @@ internal fun scaleMessageGutterWidth(method: app.morphe.patcher.util.proxy.mutab
         ins.opcode == com.android.tools.smali.dexlib2.Opcode.IGET_OBJECT &&
             ((ins as com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction).reference.toString() == "$HIGHLIGHT_DRAWER->i:Ljava/lang/Object;")
     } == true)
-        throw PatchException("${method.definingClass}->${method.name} already has a Bettercord guard; each method may only get one")
+        throw PatchException("${method.definingClass}->${method.name} already has a Bettercord Extras guard; each method may only get one")
     requireUnpatched(method, "bettercord_")
     method.addInstructions(0, """
         iget-object v0, p0, $HIGHLIGHT_DRAWER->i:Ljava/lang/Object;
@@ -1709,7 +1709,7 @@ val forceKrispFullband = bundledPlugin("forceKrisp", "Force Krisp fullband noise
 
 @Suppress("unused")
 val inAppBranding = bundledPlugin("inAppBranding", "Custom in-app branding",
-    "Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord.")
+    "Customize Bettercord Extras' Settings title, Hub wordmark, and optional chat input placeholder live inside Discord.")
 
 @Suppress("unused")
 val statusPresets = bundledPlugin("statusPresets", "Custom status presets",
@@ -1765,7 +1765,7 @@ val persistentDrafts = bundledPlugin("persistentDrafts", "Persistent message dra
 
 @Suppress("unused")
 val privacyQuickPanel = bundledPlugin("privacyQuickPanel", "Quick privacy toggles",
-    "One-tap controls in Bettercord Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode.")
+    "One-tap controls in Bettercord Extras Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode.")
 
 @Suppress("unused")
 val amoledPreset = bytecodePatch(

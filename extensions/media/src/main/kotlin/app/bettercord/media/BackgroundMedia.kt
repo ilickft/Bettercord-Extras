@@ -548,7 +548,7 @@ object BackgroundMedia {
                 manager.createNotificationChannel(channel)
             }
         }
-        val media = session ?: MediaSession(context, "Bettercord").also { session = it }
+        val media = session ?: MediaSession(context, "Bettercord Extras").also { session = it }
         media.setCallback(SessionCallback)
         media.isActive = true
         registerReceiver()

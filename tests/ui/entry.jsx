@@ -71,7 +71,7 @@ const files = { getConstants: () => ({ DocumentsDirPath: "/docs", CacheDirPath: 
   writeFile: () => Promise.resolve(), getVideoDimensions: () => Promise.resolve(),
   readAsset: name => fetch("i18n/" + name.split(":").pop() + ".json").then(r => r.text()) };
 
-const me = { id: "123456789012345678", username: "bettercord", globalName: "Bettercord", avatar: null, premiumType: q.get("nitro") === "0" ? 0 : 2 };
+const me = { id: "123456789012345678", username: "bettercord", globalName: "Bettercord Extras", avatar: null, premiumType: q.get("nitro") === "0" ? 0 : 2 };
 const store = extra => Object.assign({ addChangeListener() {}, removeChangeListener() {} }, extra);
 const go = route => { const next = new URLSearchParams(location.search); next.set("page", route); location.search = next.toString(); };
 const modules = {

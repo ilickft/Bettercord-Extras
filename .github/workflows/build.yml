@@ -1,4 +1,4 @@
-name: Build Bettercord Patches
+name: Build Bettercord Extras
 
 on:
   push:
@@ -57,7 +57,7 @@ jobs:
           fi
           node scripts/hbc/runtime_audit.cjs --built
 
-      - name: Precompile Bettercord runtime to HBC98 (bootstrap.hbc)
+      - name: Precompile Bettercord Extras runtime to HBC98 (bootstrap.hbc)
         run: |
           sed 's|/\*__FEATURES__\*/{}|globalThis.__bettercordFeatures|g' patches/build/bootstrap.js > patches/build/bootstrap.precompile.js
           work/tools/hermesc -emit-binary -O -g0 -w \

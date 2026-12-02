@@ -24,7 +24,7 @@ private val HEX_COLOR = Regex("^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 
 /** Curated icon & accent palette (plus any custom hex code in Morphe). */
 private val ICON_COLORS = mapOf(
-    "Bettercord Indigo" to "#6366F1",
+    "Bettercord Extras Indigo" to "#6366F1",
     "AMOLED Pitch Black" to "#000000",
     "Discord Dark" to "#23272A",
     "Blurple" to "#5865F2",
@@ -157,9 +157,9 @@ val customBranding = resourcePatch(
 
     val appName = stringOption(
         key = "appName",
-        default = "Bettercord",
+        default = "Bettercord Extras",
         title = "App name",
-        description = "Name shown under the icon. Leave as Bettercord, or clear / type Discord to keep the original name.",
+        description = "Name shown under the icon. Leave as Bettercord Extras, or clear / type Discord to keep the original name.",
         required = false,
     ) { it == null || it.trim().length <= 50 }
 
