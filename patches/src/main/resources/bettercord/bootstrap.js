@@ -21990,8 +21990,9 @@
         const res = orig.apply(self, args);
         return enabled("hideUpsells") ? false : res;
     }
+    const HIDE_UPSELLS_NOOP = function () {};
     function hideUpsellsNoop(orig, self, args) {
-        return enabled("hideUpsells") ? undefined : orig.apply(self, args);
+        return enabled("hideUpsells") ? HIDE_UPSELLS_NOOP : orig.apply(self, args);
     }
     function hideUpsellsBanner(orig, self, args) {
         const res = orig.apply(self, args);
