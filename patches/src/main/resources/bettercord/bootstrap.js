@@ -21981,8 +21981,11 @@
     }
     function hideUpsellsShowCallback(orig, self, args) {
         const res = orig.apply(self, args);
-        if (!enabled("hideUpsells") || !res || typeof res !== "object") return res;
-        return {shouldShowUpsell:false, onShowNitroUpsell:() => {}};
+        if (!enabled("hideUpsells") || !res || typeof res !== "object" || Array.isArray(res)) return res;
+        const next = Object.assign({}, res);
+        if ("shouldShowUpsell" in next) next.shouldShowUpsell = false;
+        if ("onShowNitroUpsell" in next) next.onShowNitroUpsell = () => {};
+        return next;
     }
 
     // Local message bookmarks: offline per-device bookmarks up to BOOKMARKS_MAX, stored in bettercord-settings.json.

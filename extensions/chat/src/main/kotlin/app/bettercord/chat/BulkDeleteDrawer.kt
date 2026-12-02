@@ -32,7 +32,11 @@ object BulkDeleteDrawer {
         val density = view.resources.displayMetrics.density
         var base = cachedGutterPx
         if (base <= 0 || cachedDensity != density) {
-            base = view.resources.getDimensionPixelSize(dimenId)
+            val res = view.resources
+            val dp2 = (2f * density + 0.5f).toInt().coerceAtLeast(1)
+            val pkg = runCatching { res.getResourcePackageName(dimenId) }.getOrNull() ?: view.context.packageName
+            val namedId = res.getIdentifier("message_gutter_width", "dimen", pkg)
+            base = if (namedId != 0) res.getDimensionPixelSize(namedId).coerceIn(1, dp2 * 2) else dp2
             cachedDensity = density
             cachedGutterPx = base
         }
