@@ -151,6 +151,7 @@
     if (features.messageLinkPreview) selectModules([1114, 1297, 1392, 4855, 6042, 10107]);
     if (features.favoriteChannels) selectModules([1114, 4855, 4877, 10724]);
     if (features.serverEmojiBrowser) selectModules([6758, 6799, 8789, 17772]);
+    if (features.achievements) selectModules([584, 1392, 4855, 7598, 7735, 8318, 9340, 11191, 11557]);
     if (features.quests) selectModules([584, 7808, 9603, 10131, 14980, 15015]);
     if (features.creationDate) selectModules([4945, 14465, 17772]);
     if (features.customRPC) selectModules([584, 4831, 4877, 4945, 5744]);
@@ -228,7 +229,8 @@
         copyCodeBlocks:false,
         messageLinkPreview:false,
         favoriteChannels:false, favoriteChannelsList:"",
-        serverEmojiBrowser:false };
+        serverEmojiBrowser:false,
+        achievements:false, achievementsSounds:true, achievementsToasts:true, achievementsProfilePill:true, achievementsBioSync:false };
     // The settings every feature starts from, for Reset to defaults on the Backup page.
     let DEFAULT_SETTINGS = null;
     function defaultSettings() {
@@ -298,7 +300,8 @@
             copyCodeBlocks: false,
             messageLinkPreview: false,
             favoriteChannels: false, favoriteChannelsList: "",
-            serverEmojiBrowser: false
+            serverEmojiBrowser: false,
+            achievements: false, achievementsSounds: true, achievementsToasts: true, achievementsProfilePill: true, achievementsBioSync: false
         }));
     }
     // Backup and restore (#68): when you last saved a backup, and whether a restore is being applied right now.
@@ -954,6 +957,7 @@
         if (features.customThemes && key === "customThemesBackground") customThemesApply();
         if (features.amoledPreset && key === "amoledPreset") { customThemesApply(); if (features.iconPacks) iconPacksApply(); }
         if (features.persistentDrafts && key === "persistentDrafts" && value) persistentDraftsLoad();
+        if (features.achievements && key === "achievements" && value) achRestore();
         if (features.nitroThemes && key === "nitroThemes") { if (!value) nitroThemeTurnedOff(); nitroThemeRecheck(); }
         if (features.accountSwitcher && key === "accountSwitcherShare") nitroThemeShareChanged(value);
         if (features.accountSwitcher && (key === "accountSwitcherNotify" || key === "accountSwitcher")) later(accountSwitcherPushResync, 0);
@@ -1081,6 +1085,7 @@
             // Persist edits made while the asynchronous restore was in flight.
             if (dirty.size || features.userNotif && userNotif.dirty) save();
             restoreDeleted();
+            if (features.achievements && enabled("achievements")) achRestore();
             if (features.quests) { if (!enabled("quests")) questsStop(); else { questsLoaded(); patchHit("quests"); } }
             if (features.badges) { badgeSetUser(badges.user || currentId() || null); if (!enabled("badges")) badgesStop(); else { badgesLoaded(); patchHit("badges"); } }
             if (features.userNotif) {
@@ -1472,7 +1477,7 @@
     const featureFor = key => {
         const cached = featureTable[key];
         if (cached !== undefined) return cached;
-        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translateOutgoing(?:[A-Z]|$)/.test(key) ? "translateOutgoing" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "cleanComposer" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^textMacros[A-Z]/.test(key) ? "textMacros" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^statusPresets[A-Z]/.test(key) ? "statusPresets" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : key;
+        return featureTable[key] = key === "reviewWarning" ? "reviewDB" : key === "emojis" || key === "stickers" || key === "hyperlinks" ? "freeNitro" : /^noDelete[A-Z]/.test(key) ? "noDelete" : /^pi[A-Z]/.test(key) ? "platformIndicators" : key === "pastelAll" || key === "pastelContent" ? "pastelize" : key === "readAllMode" ? "readAll" : /^compressUploads[A-Z]/.test(key) ? "compressUploads" : /^quests[A-Z]/.test(key) ? "quests" : /^badges[A-Z]/.test(key) ? "badges" : /^gesture[A-Z]/.test(key) ? "gestures" : /^translateOutgoing(?:[A-Z]|$)/.test(key) ? "translateOutgoing" : /^translate[A-Z]/.test(key) ? "translate" : /^removedAlerts[A-Z]/.test(key) ? "removedAlerts" : /^userNotif[A-Z]/.test(key) ? "userNotif" : /^accountSwitcher[A-Z]/.test(key) ? "accountSwitcher" : /^hiddenChannels[A-Z]/.test(key) ? "hiddenChannels" : /^customThemes[A-Z]/.test(key) ? "customThemes" : /^materialYou[A-Z]/.test(key) ? "materialYou" : /^iconPacks[A-Z]/.test(key) ? "iconPacks" : /^messageHighlight[A-Z]/.test(key) ? "messageHighlight" : /^serverInfo[A-Z]/.test(key) ? "serverInfo" : /^fixEmbeds[A-Z]/.test(key) ? "fixEmbeds" : /^tenorGifs[A-Z]/.test(key) ? "tenorGifs" : /^hideBlocked[A-Z]/.test(key) ? "hideBlocked" : /^bulkDelete[A-Z]/.test(key) ? "bulkDelete" : /^expandBar[A-Z]/.test(key) ? "expandBar" : key === "systemFontSource" ? "systemFont" : key === "systemEmojiSource" ? "systemEmoji" : /^cleanChannels[A-Z]/.test(key) ? "cleanChannels" : /^voiceOptions[A-Z]/.test(key) ? "voiceOptions" : /^anonFiles[A-Z]/.test(key) ? "anonFiles" : /^staffTag[A-Z]/.test(key) ? "staffTag" : /^fullImages[A-Z]/.test(key) ? "fullImages" : /^alwaysTrust[A-Z]/.test(key) ? "alwaysTrust" : /^quietReplies[A-Z]/.test(key) ? "quietReplies" : /^viewRaw[A-Z]/.test(key) ? "viewRaw" : /^hideAnything[A-Z]/.test(key) ? "hideAnything" : /^guildLurk[A-Z]/.test(key) ? "guildLurk" : /^customIdle[A-Z]/.test(key) ? "customIdle" : /^fastDeleteChannels[A-Z]/.test(key) ? "fastDeleteChannels" : /^platformSpoof[A-Z]/.test(key) ? "platformSpoof" : /^silentEdit[A-Z]/.test(key) ? "silentEdit" : /^silentDelete[A-Z]/.test(key) ? "silentDelete" : /^localEdit[A-Z]/.test(key) ? "localEdit" : /^localBookmarks[A-Z]/.test(key) ? "localBookmarks" : /^cleanLinks[A-Z]/.test(key) ? "cleanLinks" : /^callConfirm[A-Z]/.test(key) ? "callConfirm" : /^messageTimestamps[A-Z0-9]/.test(key) ? "messageTimestamps" : /^bypassGates[A-Z]/.test(key) ? "bypassGates" : /^textTransforms[A-Z]/.test(key) ? "textTransforms" : /^hideCosmetics[A-Z]/.test(key) ? "hideCosmetics" : /^reduceAnimations[A-Z]/.test(key) ? "reduceAnimations" : /^hideSystemMessages[A-Z]/.test(key) ? "hideSystemMessages" : /^listenAlong[A-Z]/.test(key) ? "listenAlong" : /^backgroundMedia[A-Z]/.test(key) ? "backgroundMedia" : /^fakeDeafen[A-Z]/.test(key) ? "fakeDeafen" : /^unlockStreamQuality[A-Z]/.test(key) ? "unlockStreamQuality" : /^bypassSlowmode[A-Z]/.test(key) ? "bypassSlowmode" : /^perf[A-Z]/.test(key) ? "performanceBoost" : /^pinDMs[A-Z]/.test(key) ? "pinDMs" : /^creationDate[A-Z]/.test(key) ? "creationDate" : /^confirmReactions[A-Z]/.test(key) ? "confirmReactions" : /^keywordAlerts[A-Z]/.test(key) ? "keywordAlerts" : /^cleanComposer[A-Z]/.test(key) ? "cleanComposer" : /^friendConfirm[A-Z]/.test(key) ? "friendConfirm" : /^showMeYourName[A-Z]/.test(key) ? "showMeYourName" : /^reverseImage[A-Z]/.test(key) ? "reverseImageSearch" : /^customRPC[A-Z]/.test(key) ? "customRPC" : /^textMacros[A-Z]/.test(key) ? "textMacros" : /^autoVoiceMute[A-Z]/.test(key) ? "autoVoiceMute" : /^voiceLogger[A-Z]/.test(key) ? "voiceLogger" : /^inAppBranding[A-Z]/.test(key) ? "inAppBranding" : /^statusPresets[A-Z]/.test(key) ? "statusPresets" : /^keepScreenAwake[A-Z]/.test(key) ? "keepScreenAwake" : /^autoMuteNewGuilds[A-Z]/.test(key) ? "autoMuteNewGuilds" : /^autoSpoilerUploads[A-Z]/.test(key) ? "autoSpoilerUploads" : /^noteIndicators[A-Z]/.test(key) ? "noteIndicators" : /^recentChannels[A-Z]/.test(key) ? "recentChannels" : /^callVibration[A-Z]/.test(key) ? "callVibration" : /^charCounter[A-Z]/.test(key) ? "charCounter" : /^persistentDrafts[A-Z]/.test(key) ? "persistentDrafts" : /^privacyQuickPanel[A-Z]/.test(key) ? "privacyQuickPanel" : /^amoledPreset[A-Z]/.test(key) ? "amoledPreset" : /^quietHours[A-Z]/.test(key) ? "quietHours" : /^shareAsQuote[A-Z]/.test(key) ? "shareAsQuote" : /^voiceVolumeBoost[A-Z]/.test(key) ? "voiceVolumeBoost" : /^voiceSleepTimer[A-Z]/.test(key) ? "voiceSleepTimer" : /^favoriteChannels[A-Z]/.test(key) ? "favoriteChannels" : /^achievements[A-Z]/.test(key) ? "achievements" : key;
     };
     // Section titles are read whenever Discord draws the list, so they follow the language too. "Bettercord" is a name.
     function section(label, keys) {
@@ -1532,7 +1537,8 @@
         amoledPreset:[16743, "EyeDropperIcon"], quietHours:[13855, "BellZIcon"], shareAsQuote:[14418, "QuoteIcon"],
         voiceVolumeBoost:[8604, "VoiceNormalIcon"],
         voiceSleepTimer:[5723, "ClockIcon"], copyCodeBlocks:[11863, "FileIcon"],
-        messageLinkPreview:[5710, "LinkIcon"], favoriteChannels:[9981, "StarIcon"], serverEmojiBrowser:[14089, "ChatSmileIcon"]};
+        messageLinkPreview:[5710, "LinkIcon"], favoriteChannels:[9981, "StarIcon"], serverEmojiBrowser:[14089, "ChatSmileIcon"],
+        achievements:[9340, "TrophyIcon"]};
     const bcIcons = new Map();
     function bcIcon(id, name, fallback) {
         const slot = id + ":" + name;
@@ -1673,7 +1679,8 @@
         copyCodeBlocks:["Code block", "Snippet", "Markdown", "Copy code", "Syntax"],
         messageLinkPreview:["Message link", "Jump link", "Link preview", "Channel link", "Quoted link"],
         favoriteChannels:["Favorite channels", "Star channel", "Quick channel", "Bookmarks", "Jump"],
-        serverEmojiBrowser:["Server emojis", "Server stickers", "Emoji browser", "Save all emojis", "Guild emojis"]};
+        serverEmojiBrowser:["Server emojis", "Server stickers", "Emoji browser", "Save all emojis", "Guild emojis"],
+        achievements:["Achievements", "Trophy", "Streaks", "Bio", "Stats", "Progress", "Unlock", "Rewards"]};
     function searchFold(text) {
         let out = String(text || "").toLowerCase();
         // Hermes has normalize only with Intl; without it, accents simply have to match.
@@ -2522,6 +2529,7 @@
         toggle("messages", "messageLinkPreview", "Preview Discord message links", "Hold messages with discord.com/channels/... links to read the linked message or jump to it.");
         withOptions("servers", "favoriteChannels", "BETTERCORD_FAVORITECHANNELS", "Pinned favorite channels", "Star any channel from its hold menu into a 1-tap Favorite Channels list.", "Favorite channels", FavoriteChannelsSettings);
         toggle("servers", "serverEmojiBrowser", "Browse & save server emojis", "Adds Browse emojis & stickers to any server hold menu with search and download.");
+        withOptions("people", "achievements", "BETTERCORD_ACHIEVEMENTS", "Discord Achievements", "Unlock 430 local achievements as you chat, with toast alerts, unlock sounds, a profile pill shortcut, and optional bio progress sync.", "Achievements", AchievementsSettings);
         withOptions("appearance", "inAppBranding", "BETTERCORD_INAPPBRANDING", "Custom in-app branding", "Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder.", "In-app branding", InAppBrandingSettings);
         withOptions("people", "reviewDB", "BETTERCORD_REVIEWDB", "User and server reviews", "Read and write ReviewDB reviews on profiles and servers.", "Reviews", ReviewSettings);
         withOptions("people", "userNotif", "BETTERCORD_USERNOTIF", "User activity notifications", "Get notified when chosen people change status, type or message.", "Activity notifications", UserNotifSettings);
@@ -26467,6 +26475,930 @@
         return parts.length ? parts.join(" \u00b7 ") : tr("Themes, icon packs, fonts & emojis");
     }
 
+
+    // 73. Discord Achievements (achievements): local-only client-side achievement tracker (port of ilickft/revenge-plugins/achievements).
+    const ACH_FILE = "bettercord-achievements.json";
+    const ACH_RARITIES = {
+        common:    {emoji:"\u26aa", sound:"default", color:"#95a5a6", en:"Common",    ru:"\u041e\u0431\u044b\u0447\u043d\u043e\u0435"},
+        uncommon:  {emoji:"\ud83d\udfe2", sound:"default", color:"#2ecc71", en:"Uncommon",  ru:"\u041d\u0435\u043e\u0431\u044b\u0447\u043d\u043e\u0435"},
+        rare:      {emoji:"\ud83d\udd35", sound:"rare",    color:"#3498db", en:"Rare",      ru:"\u0420\u0435\u0434\u043a\u043e\u0435"},
+        epic:      {emoji:"\ud83d\udfe3", sound:"rare",    color:"#9b59b6", en:"Epic",      ru:"\u042d\u043f\u0438\u0447\u0435\u0441\u043a\u043e\u0435"},
+        legendary: {emoji:"\ud83d\udfe1", sound:"rare",    color:"#f1c40f", en:"Legendary", ru:"\u041b\u0435\u0433\u0435\u043d\u0434\u0430\u0440\u043d\u043e\u0435"},
+        mythic:    {emoji:"\ud83d\udd34", sound:"rare",    color:"#e74c3c", en:"Mythic",    ru:"\u041c\u0438\u0444\u0438\u0447\u0435\u0441\u043a\u043e\u0435"},
+        secret:    {emoji:"\ud83d\udd2e", sound:"rare",    color:"#8e44ad", en:"Secret",    ru:"\u0421\u0435\u043a\u0440\u0435\u0442\u043d\u043e\u0435"}
+    };
+    const ACH_RAW = [["first_message", "messages", "💬", "common", 1, "", "Первые шаги", "Отправьте первое сообщение", "First Steps", "Send your first message", "messages_sent"], ["getting_started", "messages", "🚀", "common", 10, "", "Начало пути", "Отправьте 10 сообщений", "Getting Started", "Send 10 messages", "messages_sent"], ["warming_up", "messages", "🔥", "common", 50, "", "Разминка", "Отправьте 50 сообщений", "Warming Up", "Send 50 messages", "messages_sent"], ["talkative", "messages", "🗣️", "uncommon", 100, "", "Разговорчивый", "Отправьте 100 сообщений", "Talkative", "Send 100 messages", "messages_sent"], ["chatterbox", "messages", "📢", "uncommon", 500, "", "Болтун", "Отправьте 500 сообщений", "Chatterbox", "Send 500 messages", "messages_sent"], ["messenger", "messages", "📬", "rare", 1000, "", "Вестник", "Отправьте 1,000 сообщений", "Messenger", "Send 1,000 messages", "messages_sent"], ["communicator", "messages", "📡", "rare", 2500, "", "Коммуникатор", "Отправьте 2,500 сообщений", "Communicator", "Send 2,500 messages", "messages_sent"], ["orator", "messages", "🎤", "epic", 5000, "", "Оратор", "Отправьте 5,000 сообщений", "Orator", "Send 5,000 messages", "messages_sent"], ["word_master", "messages", "📖", "epic", 10000, "", "Мастер слова", "Отправьте 10,000 сообщений", "Word Master", "Send 10,000 messages", "messages_sent"], ["legend", "messages", "🏆", "legendary", 25000, "", "Легенда общения", "Отправьте 25,000 сообщений", "Legend", "Send 25,000 messages", "messages_sent"], ["immortal", "messages", "👑", "legendary", 50000, "", "Бессмертный", "Отправьте 50,000 сообщений", "Immortal", "Send 50,000 messages", "messages_sent"], ["god_of_words", "messages", "🌟", "mythic", 100000, "", "Бог слов", "Отправьте 100,000 сообщений", "God of Words", "Send 100,000 messages", "messages_sent"], ["minimalist", "messages", "📍", "uncommon", 1, "T50", "Минималист", "Отправьте сообщение из 1 символа (после 50 сообщений)", "Minimalist", "Send a 1-character message (after 50 messages)", ""], ["writer", "messages", "✍️", "uncommon", 1, "", "Писатель", "Отправьте сообщение длиннее 300 символов", "Writer", "Send a message longer than 300 characters", ""], ["novelist", "messages", "📚", "rare", 1, "", "Романист", "Отправьте сообщение длиннее 700 символов", "Novelist", "Send a message longer than 700 characters", ""], ["epic_writer", "messages", "📜", "epic", 1, "", "Эпический писатель", "Отправьте сообщение длиннее 1500 символов", "Epic Writer", "Send a message longer than 1500 characters", ""], ["tolstoy", "messages", "🎭", "legendary", 1, "", "Лев Толстой", "Отправьте сообщение длиннее 3000 символов", "Tolstoy", "Send a message longer than 3000 characters", ""], ["speed_demon", "messages", "⚡", "uncommon", 1, "", "Скоростной демон", "Отправьте 5 сообщений за 30 секунд", "Speed Demon", "Send 5 messages in 30 seconds", ""], ["spam_master", "messages", "💨", "rare", 1, "", "Спам-мастер", "Отправьте 10 сообщений за минуту", "Spam Master", "Send 10 messages in a minute", ""], ["keyboard_warrior", "messages", "⌨️", "epic", 1, "", "Клавиатурный воин", "Отправьте 20 сообщений за минуту", "Keyboard Warrior", "Send 20 messages in a minute", ""], ["typing_god", "messages", "🏎️", "legendary", 1, "", "Бог печати", "Отправьте 30 сообщений за минуту", "Typing God", "Send 30 messages in a minute", ""], ["editor", "messages", "✏️", "common", 1, "", "Редактор", "Отредактируйте сообщение", "Editor", "Edit a message", "edits_made"], ["perfectionist", "messages", "🎯", "uncommon", 25, "", "Перфекционист", "Отредактируйте 25 сообщений", "Perfectionist", "Edit 25 messages", "edits_made"], ["never_satisfied", "messages", "🔧", "rare", 100, "", "Вечно недовольный", "Отредактируйте 100 сообщений", "Never Satisfied", "Edit 100 messages", "edits_made"], ["obsessive_editor", "messages", "⚙️", "epic", 500, "", "Одержимый редактор", "Отредактируйте 500 сообщений", "Obsessive Editor", "Edit 500 messages", "edits_made"], ["replier", "messages", "↩️", "common", 1, "", "Ответчик", "Ответьте на сообщение", "Replier", "Reply to a message", "replies_made"], ["conversationalist", "messages", "💬", "uncommon", 50, "", "Собеседник", "Ответьте на 50 сообщений", "Conversationalist", "Reply to 50 messages", "replies_made"], ["discussion_lover", "messages", "🗨️", "rare", 200, "", "Любитель дискуссий", "Ответьте на 200 сообщений", "Discussion Lover", "Reply to 200 messages", "replies_made"], ["debate_master", "messages", "🎓", "epic", 1000, "", "Мастер дебатов", "Ответьте на 1000 сообщений", "Debate Master", "Reply to 1000 messages", "replies_made"], ["first_photo", "media", "📷", "common", 1, "", "Первый кадр", "Отправьте первое фото", "First Shot", "Send your first photo", "photos_sent"], ["amateur_photographer", "media", "📸", "common", 25, "", "Фотолюбитель", "Отправьте 25 фото", "Amateur Photographer", "Send 25 photos", "photos_sent"], ["photographer", "media", "🖼️", "uncommon", 100, "", "Фотограф", "Отправьте 100 фото", "Photographer", "Send 100 photos", "photos_sent"], ["pro_photographer", "media", "🎨", "rare", 500, "", "Профессионал", "Отправьте 500 фото", "Pro Photographer", "Send 500 photos", "photos_sent"], ["paparazzi", "media", "📹", "epic", 1000, "", "Папарацци", "Отправьте 1000 фото", "Paparazzi", "Send 1000 photos", "photos_sent"], ["photo_legend", "media", "🌟", "legendary", 5000, "", "Легенда фотографии", "Отправьте 5000 фото", "Photo Legend", "Send 5000 photos", "photos_sent"], ["first_video", "media", "🎬", "common", 1, "", "Мотор!", "Отправьте первое видео", "Action!", "Send your first video", "videos_sent"], ["video_amateur", "media", "🎥", "common", 10, "", "Видеолюбитель", "Отправьте 10 видео", "Video Amateur", "Send 10 videos", "videos_sent"], ["videographer", "media", "📽️", "uncommon", 50, "", "Видеограф", "Отправьте 50 видео", "Videographer", "Send 50 videos", "videos_sent"], ["director", "media", "🎦", "rare", 200, "", "Режиссёр", "Отправьте 200 видео", "Director", "Send 200 videos", "videos_sent"], ["hollywood", "media", "⭐", "epic", 1000, "", "Голливуд", "Отправьте 1000 видео", "Hollywood", "Send 1000 videos", "videos_sent"], ["first_voice", "media", "🎙️", "common", 1, "", "Голос", "Отправьте первое голосовое", "Voice", "Send your first voice message", "voice_sent"], ["voice_user", "media", "🔊", "common", 25, "", "Голосовой пользователь", "Отправьте 25 голосовых", "Voice User", "Send 25 voice messages", "voice_sent"], ["podcaster", "media", "🎧", "uncommon", 100, "", "Подкастер", "Отправьте 100 голосовых", "Podcaster", "Send 100 voice messages", "voice_sent"], ["radio_host", "media", "📻", "rare", 500, "", "Радиоведущий", "Отправьте 500 голосовых", "Radio Host", "Send 500 voice messages", "voice_sent"], ["voice_legend", "media", "🎼", "epic", 2000, "", "Голосовая легенда", "Отправьте 2000 голосовых", "Voice Legend", "Send 2000 voice messages", "voice_sent"], ["first_sticker", "media", "🏷️", "common", 1, "", "Стикермен", "Отправьте первый стикер", "Sticker Man", "Send your first sticker", "stickers_sent"], ["sticker_fan", "media", "🎭", "common", 50, "", "Фанат стикеров", "Отправьте 50 стикеров", "Sticker Fan", "Send 50 stickers", "stickers_sent"], ["sticker_lover", "media", "🎨", "uncommon", 250, "", "Любитель стикеров", "Отправьте 250 стикеров", "Sticker Lover", "Send 250 stickers", "stickers_sent"], ["sticker_addict", "media", "🃏", "rare", 1000, "", "Стикерозависимый", "Отправьте 1000 стикеров", "Sticker Addict", "Send 1000 stickers", "stickers_sent"], ["sticker_maniac", "media", "🎪", "epic", 5000, "", "Стикер-маньяк", "Отправьте 5000 стикеров", "Sticker Maniac", "Send 5000 stickers", "stickers_sent"], ["sticker_god", "media", "👑", "legendary", 15000, "", "Бог стикеров", "Отправьте 15000 стикеров", "Sticker God", "Send 15000 stickers", "stickers_sent"], ["first_gif", "media", "🎞️", "common", 1, "", "Гифка", "Отправьте первую GIF", "First GIF", "Send your first GIF", "gifs_sent"], ["gif_user", "media", "🎬", "common", 25, "", "GIF-пользователь", "Отправьте 25 GIF", "GIF User", "Send 25 GIFs", "gifs_sent"], ["animator", "media", "🎭", "uncommon", 100, "", "Аниматор", "Отправьте 100 GIF", "Animator", "Send 100 GIFs", "gifs_sent"], ["gif_master", "media", "🎪", "rare", 500, "", "Мастер GIF", "Отправьте 500 GIF", "GIF Master", "Send 500 GIFs", "gifs_sent"], ["gif_lord", "media", "🌟", "epic", 2000, "", "Повелитель GIF", "Отправьте 2000 GIF", "GIF Lord", "Send 2000 GIFs", "gifs_sent"], ["first_file", "media", "📁", "common", 1, "", "Файлообменник", "Отправьте первый файл", "File Sharer", "Send your first file", "files_sent"], ["file_sharer", "media", "📂", "common", 25, "", "Файлодел", "Отправьте 25 файлов", "File Dealer", "Send 25 files", "files_sent"], ["archivist", "media", "🗄️", "uncommon", 100, "", "Архивариус", "Отправьте 100 файлов", "Archivist", "Send 100 files", "files_sent"], ["data_hoarder", "media", "💾", "rare", 500, "", "Накопитель данных", "Отправьте 500 файлов", "Data Hoarder", "Send 500 files", "files_sent"], ["cloud_storage", "media", "☁️", "epic", 2000, "", "Облачное хранилище", "Отправьте 2000 файлов", "Cloud Storage", "Send 2000 files", "files_sent"], ["first_audio", "media", "🎵", "common", 1, "", "Меломан", "Отправьте первое аудио", "Music Lover", "Send your first audio", "audios_sent"], ["music_lover", "media", "🎶", "common", 25, "", "Любитель музыки", "Отправьте 25 аудио", "Music Fan", "Send 25 audio files", "audios_sent"], ["dj", "media", "🎧", "uncommon", 100, "", "Диджей", "Отправьте 100 аудио", "DJ", "Send 100 audio files", "audios_sent"], ["music_producer", "media", "🎹", "rare", 500, "", "Музыкальный продюсер", "Отправьте 500 аудио", "Music Producer", "Send 500 audio files", "audios_sent"], ["first_chat", "social", "👋", "common", 1, "", "Первый контакт", "Напишите в первый чат", "First Contact", "Write to your first chat", "unique_chats"], ["social_starter", "social", "🤝", "common", 5, "", "Начинающий социал", "Напишите в 5 разных чатов", "Social Starter", "Write to 5 different chats", "unique_chats"], ["social_10", "social", "👥", "common", 10, "", "Общительный", "Напишите в 10 разных чатов", "Sociable", "Write to 10 different chats", "unique_chats"], ["social_25", "social", "👨‍👩‍👧‍👦", "uncommon", 25, "", "Социальный", "Напишите в 25 разных чатов", "Social", "Write to 25 different chats", "unique_chats"], ["social_50", "social", "🎉", "uncommon", 50, "", "Душа компании", "Напишите в 50 разных чатов", "Life of the Party", "Write to 50 different chats", "unique_chats"], ["social_100", "social", "🌐", "rare", 100, "", "Нетворкер", "Напишите в 100 разных чатов", "Networker", "Write to 100 different chats", "unique_chats"], ["social_250", "social", "🦋", "epic", 250, "", "Социальная бабочка", "Напишите в 250 разных чатов", "Social Butterfly", "Write to 250 different chats", "unique_chats"], ["social_500", "social", "🌍", "legendary", 500, "", "Всемирная сеть", "Напишите в 500 разных чатов", "World Wide Web", "Write to 500 different chats", "unique_chats"], ["group_member", "social", "👥", "common", 1, "", "Групповой игрок", "Напишите в групповой чат", "Team Player", "Write to a group chat", ""], ["private_talk", "social", "🔒", "common", 1, "", "Приватный разговор", "Напишите в личные сообщения", "Private Talk", "Write to a private chat", ""], ["channel_writer", "social", "📢", "uncommon", 1, "", "Автор канала", "Напишите в канал", "Channel Author", "Write to a channel", ""], ["bot_friend", "social", "🤖", "common", 1, "", "Друг ботов", "Напишите боту", "Bot Friend", "Write to a bot", ""], ["night_owl", "time", "🦉", "rare", 1, "", "Ночная сова", "Отправьте сообщение между 2:00 и 5:00", "Night Owl", "Send a message between 2:00 and 5:00", ""], ["early_bird", "time", "🐦", "rare", 1, "", "Ранняя пташка", "Отправьте сообщение между 5:00 и 6:00", "Early Bird", "Send a message between 5:00 and 6:00", ""], ["morning_person", "time", "🌅", "uncommon", 1, "", "Жаворонок", "Отправьте сообщение между 6:00 и 7:00", "Morning Person", "Send a message between 6:00 and 7:00", ""], ["lunch_break", "time", "🍽️", "common", 1, "", "Обеденный перерыв", "Отправьте сообщение между 12:00 и 13:00", "Lunch Break", "Send a message between 12:00 and 13:00", ""], ["evening_chatter", "time", "🌆", "common", 1, "", "Вечерний болтун", "Отправьте сообщение между 20:00 и 22:00", "Evening Chatter", "Send a message between 20:00 and 22:00", ""], ["monday_blues", "time", "😫", "common", 1, "", "Понедельник", "Отправьте сообщение в понедельник", "Monday Blues", "Send a message on Monday", ""], ["friday_vibes", "time", "🎊", "common", 1, "", "Пятница!", "Отправьте сообщение в пятницу", "Friday Vibes", "Send a message on Friday", ""], ["weekend_warrior", "time", "🏖️", "common", 1, "", "Воин выходных", "Отправьте сообщение в выходные", "Weekend Warrior", "Send a message on weekend", ""], ["new_year", "time", "🎆", "epic", 1, "", "С Новым Годом!", "Отправьте сообщение 1 января", "Happy New Year!", "Send a message on January 1st", ""], ["valentine", "time", "💕", "epic", 1, "", "Валентинка", "Отправьте сообщение 14 февраля", "Valentine", "Send a message on February 14th", ""], ["defender", "time", "🎖️", "epic", 1, "", "Защитник", "Отправьте сообщение 23 февраля", "Defender", "Send a message on February 23rd", ""], ["womens_day", "time", "💐", "epic", 1, "", "Джентльмен", "Отправьте сообщение 8 марта", "Gentleman", "Send a message on March 8th", ""], ["april_fools", "time", "🃏", "epic", 1, "", "День дурака", "Отправьте сообщение 1 апреля", "April Fools", "Send a message on April 1st", ""], ["may_day", "time", "🌸", "epic", 1, "", "Первомай", "Отправьте сообщение 1 мая", "May Day", "Send a message on May 1st", ""], ["victory_day", "time", "🎗️", "epic", 1, "", "День Победы", "Отправьте сообщение 9 мая", "Victory Day", "Send a message on May 9th", ""], ["halloween", "time", "🎃", "epic", 1, "", "Хэллоуин", "Отправьте сообщение 31 октября", "Halloween", "Send a message on October 31st", ""], ["christmas", "time", "🎄", "epic", 1, "", "Рождество", "Отправьте сообщение 25 декабря", "Christmas", "Send a message on December 25th", ""], ["discord_birthday", "time", "🎂", "epic", 1, "", "День рождения Discord", "Отправьте сообщение в день рождения Discord (13 мая)", "Discord Birthday", "Send a message on Discord birthday (May 13th)", ""], ["midnight", "time", "🌙", "rare", 1, "", "Полуночник", "Отправьте сообщение ровно в 00:00", "Midnight", "Send a message exactly at 00:00", ""], ["high_noon", "time", "☀️", "rare", 1, "", "Полдень", "Отправьте сообщение ровно в 12:00", "High Noon", "Send a message exactly at 12:00", ""], ["lucky_time", "time", "🍀", "rare", 1, "", "Счастливое время", "Отправьте сообщение в 11:11", "Lucky Time", "Send a message at 11:11", ""], ["double_luck", "time", "🎰", "rare", 1, "", "Двойная удача", "Отправьте сообщение в 22:22", "Double Luck", "Send a message at 22:22", ""], ["triple_digits", "time", "🔢", "uncommon", 1, "", "Три одинаковых", "Отправьте сообщение когда минуты = часам", "Triple Digits", "Send a message when minutes = hours", ""], ["fire_streak", "streaks", "✨", "uncommon", 1, "", "Искра", "Заведите огонёк с кем-то", "Spark", "Start a streak with someone", ""], ["fire_streak_7", "streaks", "🔥", "uncommon", 7, "", "Пламя", "Держите огонёк 7 дней", "Flame", "Keep a streak for 7 days", "_fire_streak"], ["fire_streak_14", "streaks", "🔥", "rare", 14, "", "Костёр", "Держите огонёк 14 дней", "Campfire", "Keep a streak for 14 days", "_fire_streak"], ["fire_streak_30", "streaks", "🔥", "rare", 30, "", "Факел", "Держите огонёк 30 дней", "Torch", "Keep a streak for 30 days", "_fire_streak"], ["fire_streak_60", "streaks", "🔥", "epic", 60, "", "Пожар", "Держите огонёк 60 дней", "Blaze", "Keep a streak for 60 days", "_fire_streak"], ["fire_streak_100", "streaks", "🔥", "epic", 100, "", "Вечный огонь", "Держите огонёк 100 дней", "Eternal Flame", "Keep a streak for 100 days", "_fire_streak"], ["fire_streak_200", "streaks", "☀️", "legendary", 200, "", "Солнце", "Держите огонёк 200 дней", "Sun", "Keep a streak for 200 days", "_fire_streak"], ["fire_streak_365", "streaks", "💫", "mythic", 365, "", "Сверхновая", "Держите огонёк 365 дней", "Supernova", "Keep a streak for 365 days", "_fire_streak"], ["multi_streaks_3", "streaks", "🎪", "uncommon", 3, "", "Огненный жонглёр", "Имейте 3 активных огонька", "Fire Juggler", "Have 3 active streaks", "_active_streaks"], ["multi_streaks_5", "streaks", "🧙", "rare", 5, "", "Огненный маг", "Имейте 5 активных огоньков", "Fire Mage", "Have 5 active streaks", "_active_streaks"], ["multi_streaks_10", "streaks", "👑", "epic", 10, "", "Повелитель огня", "Имейте 10 активных огоньков", "Fire Lord", "Have 10 active streaks", "_active_streaks"], ["emoji_only", "special", "😀", "uncommon", 1, "T10", "Эмодзимен", "Отправьте сообщение только из эмодзи (5+ эмодзи)", "Emoji Man", "Send a message with only emojis (5+ emojis)", ""], ["emoji_master", "special", "🎭", "rare", 1, "T10", "Мастер эмодзи", "Отправьте сообщение из 20+ эмодзи", "Emoji Master", "Send a message with 20+ emojis", ""], ["caps_lock", "special", "🔠", "uncommon", 1, "T10", "КАПСЛОКЕР", "Отправьте сообщение ЗАГЛАВНЫМИ БУКВАМИ (10+ букв)", "CAPS LOCK", "Send a message in ALL CAPS (10+ letters)", ""], ["link_sharer", "special", "🔗", "common", 1, "", "Ссылочник", "Отправьте сообщение со ссылкой", "Link Sharer", "Send a message with a link", ""], ["question", "special", "❓", "common", 1, "", "Любопытный", "Задайте вопрос (сообщение с ?)", "Curious", "Ask a question (message with ?)", ""], ["double_question", "special", "⁉️", "uncommon", 1, "", "Очень любопытный", "Используйте ?? в сообщении", "Very Curious", "Use ?? in a message", ""], ["exclamation", "special", "❗", "common", 1, "", "Восклицатель", "Выразите эмоции (сообщение с !!!)", "Exclaimer", "Express emotions (message with !!!)", ""], ["numbers_only", "special", "🔢", "uncommon", 1, "T10", "Математик", "Отправьте сообщение только из цифр (5+ цифр)", "Mathematician", "Send a message with only numbers (5+ digits)", ""], ["hashtag", "special", "#️⃣", "common", 1, "", "Хэштегер", "Используйте хэштег в сообщении", "Hashtagger", "Use a hashtag in a message", ""], ["multi_hashtag", "special", "📊", "uncommon", 1, "", "Тренды", "Используйте 3+ хэштега в сообщении", "Trending", "Use 3+ hashtags in a message", ""], ["mention", "special", "📣", "common", 1, "", "Упоминатель", "Упомяните пользователя (@username)", "Mentioner", "Mention a user (@username)", ""], ["multi_mention", "special", "📢", "rare", 1, "", "Массовое упоминание", "Упомяните 5+ пользователей в сообщении", "Mass Mention", "Mention 5+ users in a message", ""], ["multilingual", "special", "🌍", "uncommon", 1, "", "Полиглот", "Используйте 2 разных алфавита в сообщении", "Polyglot", "Use 2 different alphabets in a message", ""], ["trilingual", "special", "🌐", "rare", 1, "", "Трилингв", "Используйте 3+ разных алфавита в сообщении", "Trilingual", "Use 3+ different alphabets in a message", ""], ["long_word", "special", "📏", "uncommon", 1, "", "Словоблуд", "Используйте слово длиннее 15 букв", "Wordsmith", "Use a word longer than 15 letters", ""], ["mega_word", "special", "📐", "rare", 1, "", "Мега-слово", "Используйте слово длиннее 25 букв", "Mega Word", "Use a word longer than 25 letters", ""], ["repeater", "special", "🔁", "common", 1, "", "Повторяшка", "Повторите одну букву 5+ раз подряд", "Repeater", "Repeat a letter 5+ times in a row", ""], ["mega_repeater", "special", "🔄", "uncommon", 1, "", "Мега-повтор", "Повторите одну букву 15+ раз подряд", "Mega Repeater", "Repeat a letter 15+ times in a row", ""], ["no_vowels", "special", "🤫", "rare", 1, "", "Без гласных", "Отправьте слово без гласных (4+ буквы)", "No Vowels", "Send a word without vowels (4+ letters)", ""], ["all_vowels", "special", "🗣️", "rare", 1, "", "Все гласные", "Используйте все гласные в одном слове", "All Vowels", "Use all vowels in one word", ""], ["first_reaction", "reactions", "❤️", "common", 1, "", "Первая реакция", "Поставьте первую реакцию", "First Reaction", "Add your first reaction", "reactions_made"], ["reactor", "reactions", "⚛️", "common", 25, "", "Реактор", "Поставьте 25 реакций", "Reactor", "Add 25 reactions", "reactions_made"], ["reaction_fan", "reactions", "💖", "uncommon", 100, "", "Фанат реакций", "Поставьте 100 реакций", "Reaction Fan", "Add 100 reactions", "reactions_made"], ["reaction_lover", "reactions", "💝", "rare", 500, "", "Любитель реакций", "Поставьте 500 реакций", "Reaction Lover", "Add 500 reactions", "reactions_made"], ["reaction_master", "reactions", "🏆", "epic", 2000, "", "Мастер реакций", "Поставьте 2000 реакций", "Reaction Master", "Add 2000 reactions", "reactions_made"], ["day_1", "veteran", "📅", "common", 1, "", "День первый", "Используйте Discord 1 день", "Day One", "Use Discord for 1 day", "days_active"], ["week_1", "veteran", "📆", "uncommon", 7, "", "Неделя первая", "Используйте Discord 7 дней", "Week One", "Use Discord for 7 days", "days_active"], ["month_1", "veteran", "🗓️", "rare", 30, "", "Месяц первый", "Используйте Discord 30 дней", "Month One", "Use Discord for 30 days", "days_active"], ["quarter", "veteran", "📊", "epic", 90, "", "Квартал", "Используйте Discord 90 дней", "Quarter", "Use Discord for 90 days", "days_active"], ["half_year", "veteran", "🎯", "epic", 180, "", "Полгода", "Используйте Discord 180 дней", "Half Year", "Use Discord for 180 days", "days_active"], ["year_1", "veteran", "🏆", "legendary", 365, "", "Год первый", "Используйте Discord 365 дней", "Year One", "Use Discord for 365 days", "days_active"], ["media_variety", "collector", "🎨", "uncommon", 1, "", "Разнообразие", "Отправьте фото, видео, голосовое и стикер", "Variety", "Send a photo, video, voice and sticker", ""], ["complete_set", "collector", "📦", "rare", 1, "", "Полный набор", "Отправьте все типы медиа", "Complete Set", "Send all types of media", ""], ["chat_explorer", "explorer", "🧭", "uncommon", 1, "", "Исследователь чатов", "Напишите в ЛС, группу и канал", "Chat Explorer", "Write to DM, group and channel", ""], ["full_explorer", "explorer", "🗺️", "rare", 1, "", "Полный исследователь", "Напишите во все типы чатов", "Full Explorer", "Write to all chat types including bots", ""], ["secret_42", "secret", "🌌", "secret", 1, "S", "Ответ на всё", "Найдите ответ на главный вопрос", "Answer to Everything", "Find the answer to the ultimate question", ""], ["secret_hello_world", "secret", "💻", "secret", 1, "S", "Hello World", "Напишите как настоящий программист", "Hello World", "Write like a true programmer", ""], ["secret_lorem", "secret", "📝", "secret", 1, "S", "Lorem Ipsum", "Используйте заглушку дизайнера", "Lorem Ipsum", "Use the designer's placeholder", ""], ["secret_rickroll", "secret", "🎵", "secret", 1, "S", "Never Gonna", "Вы знаете правила, и я тоже", "Never Gonna", "You know the rules, and so do I", ""], ["secret_konami", "secret", "🎮", "secret", 1, "S", "Konami Code", "Введите легендарный код", "Konami Code", "Enter the legendary code", ""], ["secret_1337", "secret", "💀", "secret", 1, "S", "L33T", "Напишите на языке хакеров", "L33T", "Write in hacker language", ""], ["secret_pi", "secret", "🥧", "secret", 1, "S", "Число Пи", "Вспомните математику", "Pi", "Remember mathematics", ""], ["secret_matrix", "secret", "💊", "secret", 1, "S", "Матрица", "Красная или синяя?", "Matrix", "Red or blue?", ""], ["secret_palindrome", "secret", "🔄", "secret", 1, "S", "Палиндром", "Напишите слово-перевёртыш (5+ букв)", "Palindrome", "Write a palindrome word (5+ letters)", ""], ["secret_gg", "secret", "🎮", "secret", 1, "S", "GG", "Хорошая игра!", "GG", "Good game!", ""], ["secret_lol", "secret", "😂", "secret", 1, "S", "LOL", "Смех да и только", "LOL", "Laughing out loud", ""], ["secret_bruh", "secret", "😑", "secret", 1, "S", "Bruh", "Момент...", "Bruh", "That moment...", ""], ["secret_sus", "secret", "📮", "secret", 1, "S", "Sus", "Подозрительно...", "Sus", "Suspicious...", ""], ["secret_ok_boomer", "secret", "👴", "secret", 1, "S", "OK Boomer", "Ладно, бумер", "OK Boomer", "Alright, boomer", ""], ["secret_f_respect", "secret", "🙏", "secret", 1, "S", "F", "Выразите уважение", "F", "Pay respects", ""], ["secret_nice", "secret", "😏", "secret", 1, "S", "Nice", "Напишите магическое число", "Nice", "Write the magic number", ""], ["secret_uwu", "secret", "🥺", "secret", 1, "S", "UwU", "Милый момент", "UwU", "Cute moment", ""], ["secret_xd", "secret", "😆", "secret", 1, "S", "XD", "Классический смех", "XD", "Classic laugh", ""], ["secret_facepalm", "secret", "🤦", "secret", 1, "S", "Фейспалм", "Используйте 🤦", "Facepalm", "Use 🤦", ""], ["secret_thinking", "secret", "🤔", "secret", 1, "S", "Мыслитель", "Используйте 🤔", "Thinker", "Use 🤔", ""], ["secret_fire_emoji", "secret", "🔥", "secret", 1, "S", "Огонь", "Используйте 🔥", "Fire", "Use 🔥", ""], ["secret_heart", "secret", "❤️", "secret", 1, "S", "Любовь", "Отправьте ❤️", "Love", "Send ❤️", ""], ["secret_goodnight", "secret", "🌙", "secret", 1, "S", "Спокойной ночи", "Пожелайте спокойной ночи после полуночи", "Good Night", "Say good night after midnight", ""], ["secret_goodmorning", "secret", "🌅", "secret", 1, "S", "Доброе утро", "Пожелайте доброго утра до 8:00", "Good Morning", "Say good morning before 8:00", ""], ["secret_birthday", "secret", "🎂", "secret", 1, "S", "С днём рождения", "Поздравьте с днём рождения", "Happy Birthday", "Wish someone happy birthday", ""], ["secret_thanks", "secret", "🙏", "secret", 1, "S", "Благодарность", "Скажите спасибо", "Gratitude", "Say thank you", ""], ["secret_sorry", "secret", "😔", "secret", 1, "S", "Извинения", "Попросите прощения", "Apology", "Apologize", ""], ["secret_welcome", "secret", "👋", "secret", 1, "S", "Добро пожаловать", "Поприветствуйте кого-то", "Welcome", "Welcome someone", ""], ["secret_congrats", "secret", "🎉", "secret", 1, "S", "Поздравления", "Поздравьте с чем-то", "Congratulations", "Congratulate someone", ""], ["secret_bye", "secret", "👋", "secret", 1, "S", "До свидания", "Попрощайтесь", "Goodbye", "Say goodbye", ""], ["private_5", "social", "💌", "common", 5, "", "Близкий круг", "Напишите в 5 личных чатов", "Inner Circle", "Write to 5 private chats", "private_chats_count"], ["private_25", "social", "🤝", "uncommon", 25, "", "Свои люди", "Напишите в 25 личных чатов", "My People", "Write to 25 private chats", "private_chats_count"], ["private_100", "social", "👫", "rare", 100, "", "Личная сеть", "Напишите в 100 личных чатов", "Personal Network", "Write to 100 private chats", "private_chats_count"], ["private_500", "social", "💎", "epic", 500, "", "Армия друзей", "Напишите в 500 личных чатов", "Army of Friends", "Write to 500 private chats", "private_chats_count"], ["group_5", "social", "👨‍👩‍👧", "common", 5, "", "Командный игрок", "Напишите в 5 групп", "Team Player+", "Write to 5 groups", "group_chats_count"], ["group_25", "social", "🏟️", "uncommon", 25, "", "Активист", "Напишите в 25 групп", "Activist", "Write to 25 groups", "group_chats_count"], ["group_100", "social", "🎪", "rare", 100, "", "Универсал", "Напишите в 100 групп", "All-rounder", "Write to 100 groups", "group_chats_count"], ["group_500", "social", "🏛️", "epic", 500, "", "Глава фракций", "Напишите в 500 групп", "Faction Leader", "Write to 500 groups", "group_chats_count"], ["channel_5", "social", "📻", "uncommon", 5, "", "Голос редакции", "Напишите в 5 каналов", "Editorial Voice", "Write to 5 channels", "channel_chats_count"], ["channel_25", "social", "🎙️", "rare", 25, "", "Медиа-магнат", "Напишите в 25 каналов", "Media Mogul", "Write to 25 channels", "channel_chats_count"], ["channel_100", "social", "📡", "epic", 100, "", "Медиа-империя", "Напишите в 100 каналов", "Media Empire", "Write to 100 channels", "channel_chats_count"], ["bot_5", "social", "🤖", "common", 5, "", "Бот-фанат", "Напишите 5 ботам", "Bot Fan", "Write to 5 bots", "bot_chats_count"], ["bot_25", "social", "⚙️", "uncommon", 25, "", "Автоматизатор", "Напишите 25 ботам", "Automator", "Write to 25 bots", "bot_chats_count"], ["bot_100", "social", "🦾", "rare", 100, "", "Кибернетик", "Напишите 100 ботам", "Cybernetician", "Write to 100 bots", "bot_chats_count"], ["social_1000", "social", "🌌", "mythic", 1000, "", "Бог общения", "Напишите в 1,000 разных чатов", "God of Communication", "Write to 1,000 different chats", "unique_chats"], ["photo_god", "media", "🌌", "mythic", 10000, "", "Бог фотографии", "Отправьте 10,000 фото", "God of Photography", "Send 10,000 photos", "photos_sent"], ["video_god", "media", "🌌", "mythic", 5000, "", "Бог видео", "Отправьте 5,000 видео", "God of Video", "Send 5,000 videos", "videos_sent"], ["voice_god", "media", "🌌", "mythic", 10000, "", "Бог голоса", "Отправьте 10,000 голосовых", "God of Voice", "Send 10,000 voice messages", "voice_sent"], ["sticker_overlord", "media", "🌌", "mythic", 50000, "", "Властелин стикеров", "Отправьте 50,000 стикеров", "Sticker Overlord", "Send 50,000 stickers", "stickers_sent"], ["gif_god", "media", "🌌", "mythic", 10000, "", "Бог GIF", "Отправьте 10,000 GIF", "God of GIFs", "Send 10,000 GIFs", "gifs_sent"], ["file_god", "media", "🌌", "mythic", 10000, "", "Бог файлов", "Отправьте 10,000 файлов", "File God", "Send 10,000 files", "files_sent"], ["audio_god", "media", "🌌", "mythic", 2500, "", "Бог аудио", "Отправьте 2,500 аудио", "God of Audio", "Send 2,500 audio files", "audios_sent"], ["editor_legend", "messages", "🏆", "legendary", 2500, "", "Легендарный редактор", "Отредактируйте 2,500 сообщений", "Editor Legend", "Edit 2,500 messages", "edits_made"], ["reply_legend", "messages", "🏆", "legendary", 5000, "", "Легендарный собеседник", "Ответьте на 5,000 сообщений", "Reply Legend", "Reply to 5,000 messages", "replies_made"], ["reaction_god", "reactions", "🌌", "mythic", 10000, "", "Бог реакций", "Поставьте 10,000 реакций", "Reaction God", "Add 10,000 reactions", "reactions_made"], ["two_years", "veteran", "🎖️", "mythic", 730, "", "Два года", "Используйте Discord 730 дней", "Two Years", "Use Discord for 730 days", "days_active"], ["three_years", "veteran", "💎", "mythic", 1095, "", "Три года", "Используйте Discord 1,095 дней", "Three Years", "Use Discord for 1,095 days", "days_active"], ["fire_streak_500", "streaks", "☄️", "mythic", 500, "", "Метеор", "Держите огонёк 500 дней", "Meteor", "Keep a streak for 500 days", "_fire_streak"], ["fire_streak_1000", "streaks", "🌌", "mythic", 1000, "", "Галактика", "Держите огонёк 1,000 дней", "Galaxy", "Keep a streak for 1,000 days", "_fire_streak"], ["multi_streaks_15", "streaks", "🌟", "legendary", 15, "", "Огненный император", "Имейте 15 активных огоньков", "Fire Emperor", "Have 15 active streaks", "_active_streaks"], ["multi_streaks_25", "streaks", "🌌", "mythic", 25, "", "Звёздный император", "Имейте 25 активных огоньков", "Star Emperor", "Have 25 active streaks", "_active_streaks"], ["lightspeed", "messages", "💫", "mythic", 1, "", "Скорость света", "Отправьте 50 сообщений за минуту", "Lightspeed", "Send 50 messages in a minute", ""], ["russian_christmas", "time", "🎁", "epic", 1, "", "Православное Рождество", "Отправьте сообщение 7 января", "Orthodox Christmas", "Send a message on January 7th", ""], ["cosmonauts_day", "time", "🚀", "epic", 1, "", "День космонавтики", "Отправьте сообщение 12 апреля", "Cosmonautics Day", "Send a message on April 12th", ""], ["pi_day", "time", "🥧", "epic", 1, "", "День числа Пи", "Отправьте сообщение 14 марта", "Pi Day", "Send a message on March 14th", ""], ["programmers_day", "time", "💻", "epic", 1, "", "День программиста", "Отправьте сообщение 13 сентября", "Programmers' Day", "Send a message on September 13th", ""], ["friendship_day", "time", "🤝", "epic", 1, "", "День дружбы", "Отправьте сообщение 30 июля", "Friendship Day", "Send a message on July 30th", ""], ["triple_threes", "time", "🎲", "rare", 1, "", "Три тройки", "Отправьте сообщение в 3:33", "Triple Threes", "Send a message at 3:33", ""], ["lucky_777", "time", "🎰", "rare", 1, "", "Джекпот", "Отправьте сообщение в 7:07", "Jackpot", "Send a message at 7:07", ""], ["thirteen_thirteen", "time", "🔮", "rare", 1, "", "Чёртова дюжина", "Отправьте сообщение в 13:13", "Devil's Dozen", "Send a message at 13:13", ""], ["twenty_three", "time", "🌃", "rare", 1, "", "Перед сном", "Отправьте сообщение в 23:23", "Before Sleep", "Send a message at 23:23", ""], ["three_am_club", "time", "🌙", "epic", 1, "", "Клуб 3:00", "Отправьте сообщение ровно в 3:00", "3 AM Club", "Send a message exactly at 3:00", ""], ["triple_question", "special", "⁉️", "rare", 1, "", "Очень-очень любопытный", "Используйте ??? в сообщении", "Extremely Curious", "Use ??? in a message", ""], ["secret_terminator", "secret", "🦾", "secret", 1, "S", "Я вернусь", "Цитата робота из будущего", "I'll Be Back", "Quote from a future robot", ""], ["secret_force", "secret", "⚔️", "secret", 1, "S", "Сила с тобой", "Цитата далёкой галактики", "May The Force", "Far far away quote", ""], ["secret_wakanda", "secret", "🐆", "secret", 1, "S", "Ваканда навсегда", "Цитата супергероя", "Wakanda Forever", "Superhero quote", ""], ["secret_winter_is_coming", "secret", "🐺", "secret", 1, "S", "Зима близко", "Цитата с престолов", "Winter Is Coming", "Throne quote", ""], ["secret_bazinga", "secret", "🤓", "secret", 1, "S", "Базинга", "Любимое слово физика", "Bazinga", "Physicist's favorite", ""], ["secret_gandalf", "secret", "🧙‍♂️", "secret", 1, "S", "Ты не пройдёшь", "Цитата мага", "You Shall Not Pass", "Wizard quote", ""], ["secret_inception", "secret", "🌀", "secret", 1, "S", "Глубже", "Цитата из сна", "Inception", "Dream quote", ""], ["secret_chicken_dinner", "secret", "🍗", "secret", 1, "S", "Победный ужин", "Цитата королевской битвы", "Chicken Dinner", "Battle royale quote", ""], ["secret_meow", "secret", "🐱", "secret", 1, "S", "Мяу", "Привет от кота", "Meow", "Cat says hi", ""], ["secret_woof", "secret", "🐶", "secret", 1, "S", "Гав", "Привет от пса", "Woof", "Dog says hi", ""], ["secret_phi", "secret", "🌀", "secret", 1, "S", "Золотое сечение", "Магическое число 1.618", "Golden Ratio", "The magic 1.618", ""], ["secret_e_const", "secret", "🔢", "secret", 1, "S", "Число Эйлера", "Константа e", "Euler's Number", "Constant e", ""], ["secret_binary", "secret", "💾", "secret", 1, "S", "Двоичный код", "Сообщение из 0 и 1", "Binary Code", "Message of 0s and 1s", ""], ["secret_hex", "secret", "🎨", "secret", 1, "S", "Hex-код", "Шестнадцатеричное сообщение", "Hex Code", "Hexadecimal message", ""], ["secret_morse", "secret", "📡", "secret", 1, "S", "Морзянка", "Точки, тире и пробелы", "Morse Code", "Dots, dashes and spaces", ""], ["new_years_eve", "time", "🎆", "epic", 1, "", "Канун Нового Года", "Отправьте сообщение 31 декабря", "New Years Eve", "Send a message on December 31st", ""], ["leap_day", "time", "📆", "legendary", 1, "", "Високосный день", "Отправьте сообщение 29 февраля", "Leap Day", "Send a message on February 29th", ""], ["summer_solstice", "time", "☀️", "epic", 1, "", "Летнее солнцестояние", "Отправьте сообщение 21 июня", "Summer Solstice", "Send a message on June 21st", ""], ["winter_solstice", "time", "❄️", "epic", 1, "", "Зимнее солнцестояние", "Отправьте сообщение 21 декабря", "Winter Solstice", "Send a message on December 21st", ""], ["earth_day", "time", "🌍", "epic", 1, "", "День Земли", "Отправьте сообщение 22 апреля", "Earth Day", "Send a message on April 22nd", ""], ["friday_13", "time", "🔪", "legendary", 1, "", "Пятница 13-е", "Отправьте сообщение в пятницу 13-го", "Friday the 13th", "Send a message on Friday the 13th", ""], ["high_five", "time", "✋", "rare", 1, "", "Дай пять", "Отправьте сообщение в 5:55", "High Five", "Send a message at 5:55", ""], ["nine_nine", "time", "9️⃣", "rare", 1, "", "Девяносто девять", "Отправьте сообщение в 9:09", "Nine Nine", "Send a message at 9:09", ""], ["interrobang", "special", "⁉️", "rare", 1, "", "Интерробанг", "Используйте ?! или !? в сообщении", "Interrobang", "Use ?! or !? in a message", ""], ["lots_of_dots", "special", "⋯", "common", 1, "", "Многоточие", "Закончите сообщение на ...", "Trailing Off", "End a message with ...", ""], ["sequence_numbers", "special", "🔢", "uncommon", 1, "", "Последовательность", "Отправьте 5+ цифр подряд по порядку", "Sequence", "Send 5+ consecutive digits in order", ""], ["triple_emoji_combo", "special", "🎰", "uncommon", 1, "", "Тройное комбо", "Повторите эмодзи 3+ раз подряд", "Triple Combo", "Repeat an emoji 3+ times in a row", ""], ["emoticon_only", "special", "🙂", "common", 1, "", "Смайлик", "Отправьте только смайлик типа :) или ^_^", "Emoticon", "Send a single emoticon like :) or ^_^", ""], ["same_word_3x", "special", "🔁", "uncommon", 1, "", "Заело", "Повторите одно слово 3+ раз", "Stuck Record", "Repeat the same word 3+ times", ""], ["mega_collector", "collector", "🎁", "epic", 1, "", "Мега-коллекционер", "Отправьте 100+ каждого типа медиа", "Mega Collector", "Send 100+ of every media type", ""], ["chat_emperor", "explorer", "👑", "legendary", 1, "", "Император чатов", "Напишите в 50+ ЛС, групп, каналов и ботов", "Chat Emperor", "Write to 50+ DMs, groups, channels and bots", ""], ["secret_father", "secret", "🌠", "secret", 1, "S", "Я твой отец", "Шокирующее откровение", "I Am Your Father", "Shocking revelation", ""], ["secret_shut_up_money", "secret", "💰", "secret", 1, "S", "Заткнись и возьми мои деньги", "Цитата покупателя", "Take My Money", "Buyer quote", ""], ["secret_great_power", "secret", "🕷️", "secret", 1, "S", "С большой силой", "Цитата паука", "Great Power", "Spider quote", ""], ["secret_elementary", "secret", "🔍", "secret", 1, "S", "Элементарно", "Цитата детектива", "Elementary", "Detective quote", ""], ["secret_to_be", "secret", "💀", "secret", 1, "S", "Быть или не быть", "Шекспир", "To Be Or Not To Be", "Shakespeare", ""], ["secret_houston", "secret", "🚀", "secret", 1, "S", "Хьюстон, у нас проблема", "Цитата астронавта", "Houston", "Astronaut quote", ""], ["secret_poehali", "secret", "🛰️", "secret", 1, "S", "Поехали!", "Цитата Гагарина", "Poyekhali", "Gagarin quote", ""], ["secret_precious", "secret", "💍", "secret", 1, "S", "Моя прелесть", "Цитата Голлума", "My Precious", "Gollum quote", ""], ["first_poll", "interactive", "📊", "common", 1, "", "Опросник", "Создайте первый опрос", "First Poll", "Create your first poll", "polls_created"], ["pollster", "interactive", "📈", "uncommon", 10, "", "Социолог", "Создайте 10 опросов", "Pollster", "Create 10 polls", "polls_created"], ["poll_master", "interactive", "📉", "rare", 50, "", "Мастер опросов", "Создайте 50 опросов", "Poll Master", "Create 50 polls", "polls_created"], ["referendum", "interactive", "🗳️", "epic", 200, "", "Референдум", "Создайте 200 опросов", "Referendum", "Create 200 polls", "polls_created"], ["first_spoiler", "interactive", "🫥", "common", 1, "", "Спойлерист", "Отправьте медиа со спойлером", "Spoilerist", "Send media with spoiler", "spoilers_sent"], ["spoiler_addict", "interactive", "👁️", "rare", 100, "", "Любитель тайн", "Отправьте 100 спойлеров", "Mystery Lover", "Send 100 spoilers", "spoilers_sent"], ["first_dice", "luck", "🎲", "common", 1, "", "Игрок", "Бросьте кубик", "Roller", "Roll a dice", "dice_rolled"], ["dice_addict", "luck", "🎰", "uncommon", 50, "", "Зависимый от удачи", "Бросьте 50 кубиков", "Luck Addict", "Roll 50 dice", "dice_rolled"], ["dice_legend", "luck", "🎯", "rare", 250, "", "Легенда удачи", "Бросьте 250 кубиков", "Luck Legend", "Roll 250 dice", "dice_rolled"], ["lucky_six", "luck", "🎲", "rare", 1, "", "Шестёрка!", "Выбросите 6 на кубике", "Lucky Six", "Roll a 6 on dice", ""], ["dart_bullseye", "luck", "🎯", "rare", 1, "", "Яблочко", "Попадите точно в центр на дартсе", "Bullseye", "Hit the bullseye on darts", ""], ["bowling_strike", "luck", "🎳", "rare", 1, "", "Страйк", "Сделайте страйк в боулинге", "Strike", "Roll a strike in bowling", ""], ["basketball_score", "luck", "🏀", "rare", 1, "", "Точный бросок", "Забейте мяч в баскетболе", "Slam Dunk", "Score in basketball", ""], ["football_goal", "luck", "⚽", "rare", 1, "", "Гол!", "Забейте гол в футболе", "Goal!", "Score in football", ""], ["slot_jackpot", "luck", "🎰", "mythic", 1, "", "ДЖЕКПОТ 777", "Выбейте 777 на слот-машине", "JACKPOT 777", "Hit 777 on the slot machine", ""], ["genz_rizz", "special", "🔥", "rare", 1, "S", "Rizz Господа", "Отправил сообщение с «rizz»", "Rizz God", "Sent a message containing «rizz»", ""], ["genz_slay", "special", "💅", "common", 1, "S", "Слей", "Отправил сообщение с «slay»", "Slay", "Sent a message containing «slay»", ""], ["genz_bussin", "special", "😤", "common", 1, "S", "Буссин", "Отправил сообщение с «bussin»", "Bussin", "Sent a message containing «bussin»", ""], ["genz_no_cap", "special", "🧢", "common", 1, "S", "Без Кэпа", "Отправил сообщение с «no cap» или «nocap»", "No Cap", "Sent a message containing «no cap» or «nocap»", ""], ["genz_lowkey", "special", "🤫", "common", 1, "S", "Лоукей", "Отправил сообщение с «lowkey»", "Lowkey", "Sent a message containing «lowkey»", ""], ["genz_highkey", "special", "📢", "common", 1, "S", "Хайкей", "Отправил сообщение с «highkey»", "Highkey", "Sent a message containing «highkey»", ""], ["genz_based", "special", "🗿", "rare", 1, "S", "Основан", "Отправил сообщение с «based»", "Based", "Sent a message containing «based»", ""], ["genz_cringe", "special", "😬", "common", 1, "S", "Кринж", "Отправил сообщение с «cringe»", "Cringe", "Sent a message containing «cringe»", ""], ["genz_mid", "special", "😐", "common", 1, "S", "Мид", "Отправил сообщение с «mid»", "Mid", "Sent a message containing «mid»", ""], ["genz_sheesh", "special", "😤", "common", 1, "S", "Шиш", "Отправил сообщение с «sheesh»", "Sheesh", "Sent a message containing «sheesh»", ""], ["genz_yeet", "special", "🚀", "common", 1, "S", "Йит", "Отправил сообщение с «yeet»", "Yeet", "Sent a message containing «yeet»", ""], ["genz_vibe", "special", "✨", "common", 1, "S", "Вайб", "Отправил сообщение с «vibes» или «vibe check»", "Vibe Check", "Sent a message containing «vibes» or «vibe check»", ""], ["genz_rent_free", "special", "🧠", "rare", 1, "S", "Живёт В Голове", "Отправил сообщение с «rent free»", "Living Rent Free", "Sent a message containing «rent free»", ""], ["genz_understood", "special", "🎯", "rare", 1, "S", "Понял Задание", "Отправил «understood the assignment»", "Understood the Assignment", "Sent «understood the assignment»", ""], ["genz_main_char", "special", "⭐", "rare", 1, "S", "Главный Персонаж", "Отправил «main character» или «main character energy»", "Main Character", "Sent «main character» or «main character energy»", ""], ["genz_era", "special", "🕰️", "common", 1, "S", "Эра", "Отправил сообщение с «era» (напр. «villain era»)", "Era", "Sent a message with «era» (e.g. «villain era»)", ""], ["genz_delulu", "special", "🌈", "rare", 1, "S", "Делюлу", "Отправил сообщение с «delulu»", "Delulu", "Sent a message containing «delulu»", ""], ["genz_salty", "special", "🧂", "common", 1, "S", "Солёный", "Отправил сообщение с «salty»", "Salty", "Sent a message containing «salty»", ""], ["genz_ghosted", "special", "👻", "common", 1, "S", "Гостед", "Отправил сообщение с «ghosted»", "Ghosted", "Sent a message containing «ghosted»", ""], ["genz_glow_up", "special", "✨", "rare", 1, "S", "Трансформация", "Отправил сообщение с «glow up»", "Glow Up", "Sent a message containing «glow up»", ""], ["genz_flex", "special", "💪", "common", 1, "S", "Флекс", "Отправил сообщение с «flex»", "Flex", "Sent a message containing «flex»", ""], ["genz_goat", "special", "🐐", "rare", 1, "S", "GOAT", "Отправил сообщение с «goat» или «GOAT»", "GOAT", "Sent a message containing «goat» or «GOAT»", ""], ["genz_caught_4k", "special", "📸", "rare", 1, "S", "Пойман В 4К", "Отправил «caught in 4k»", "Caught in 4K", "Sent «caught in 4k»", ""], ["genz_brainrot", "special", "🧠", "rare", 1, "S", "Ротация Мозга", "Отправил сообщение с «brainrot» или «brain rot»", "Brain Rot", "Sent a message containing «brainrot» or «brain rot»", ""], ["genz_ick", "special", "🤢", "common", 1, "S", "Ик", "Отправил сообщение с «the ick» или «ick»", "The Ick", "Sent a message containing «the ick» or «ick»", ""], ["genz_simp", "special", "💔", "common", 1, "S", "Симп", "Отправил сообщение с «simp»", "Simp", "Sent a message containing «simp»", ""], ["genz_pick_me", "special", "🙋", "common", 1, "S", "Выбери Меня", "Отправил «pick me» или «pickme»", "Pick Me", "Sent «pick me» or «pickme»", ""], ["genz_press_f", "special", "⌨️", "common", 1, "S", "Нажми F", "Отправил «press f» или «f in chat»", "Press F", "Sent «press f» or «f in chat»", ""], ["genz_gg_ez", "special", "🎮", "common", 1, "S", "GG EZ", "Отправил «gg ez» или «gg easy»", "GG EZ", "Sent «gg ez» or «gg easy»", ""], ["genz_plot_armor", "special", "🛡️", "rare", 1, "S", "Броня Сюжета", "Отправил «plot armor»", "Plot Armor", "Sent «plot armor»", ""], ["genz_lore", "special", "📖", "common", 1, "S", "Лор", "Отправил сообщение с «lore» или «lore drop»", "Lore", "Sent a message containing «lore» or «lore drop»", ""], ["genz_shitpost", "special", "💩", "common", 1, "S", "Шитпост", "Отправил «shitpost» или «shitposting»", "Shitpost", "Sent «shitpost» or «shitposting»", ""], ["genz_cursed", "special", "🤮", "rare", 1, "S", "Проклятый", "Отправил сообщение с «cursed»", "Cursed", "Sent a message containing «cursed»", ""], ["genz_blessed", "special", "🙏", "common", 1, "S", "Благословенный", "Отправил сообщение с «blessed»", "Blessed", "Sent a message containing «blessed»", ""], ["genz_galaxy_brain", "special", "🌌", "rare", 1, "S", "Галактический Мозг", "Отправил «galaxy brain»", "Galaxy Brain", "Sent «galaxy brain»", ""], ["genz_touch_grass", "special", "🌿", "rare", 1, "S", "Трогай Траву", "Отправил «touch grass» или «go outside»", "Touch Grass", "Sent «touch grass» or «go outside»", ""], ["genz_ratio", "special", "📊", "rare", 1, "S", "Рейшо", "Отправил «ratio» или «L + ratio»", "Ratio'd", "Sent «ratio» or «L + ratio»", ""], ["genz_clout", "special", "👑", "common", 1, "S", "Клаут", "Отправил сообщение с «clout»", "Clout", "Sent a message containing «clout»", ""], ["genz_cope", "special", "😭", "common", 1, "S", "Коп", "Отправил «cope», «coping», или «skill issue»", "Cope", "Sent «cope», «coping», or «skill issue»", ""], ["genz_seethe", "special", "😤", "common", 1, "S", "Сейс", "Отправил сообщение с «seethe»", "Seethe", "Sent a message containing «seethe»", ""], ["genz_mald", "special", "😡", "common", 1, "S", "Малд", "Отправил сообщение с «mald» или «malding»", "Malding", "Sent a message containing «mald» or «malding»", ""], ["genz_sigma", "special", "😎", "rare", 1, "S", "Сигма", "Отправил «sigma» или «sigma male»", "Sigma", "Sent «sigma» or «sigma male»", ""], ["genz_grindset", "special", "💼", "rare", 1, "S", "Гриндсет", "Отправил «grindset», «sigma grindset» или «hustle»", "Grindset", "Sent «grindset», «sigma grindset», or «hustle»", ""], ["genz_chronically_online", "special", "📱", "rare", 1, "S", "Хронически Онлайн", "Отправил «chronically online»", "Chronically Online", "Sent «chronically online»", ""], ["genz_doomscroll", "special", "📜", "common", 1, "S", "Думскролл", "Отправил «doomscroll» или «doom scrolling»", "Doomscroll", "Sent «doomscroll» or «doom scrolling»", ""], ["genz_parasocial", "special", "👁️", "rare", 1, "S", "Парасоциальный", "Отправил «parasocial»", "Parasocial", "Sent a message containing «parasocial»", ""], ["genz_clip_it", "special", "🎬", "common", 1, "S", "Клипани", "Отправил «clip it» или «clip that»", "Clip It", "Sent «clip it» or «clip that»", ""], ["genz_no_bitches", "special", "🚫", "rare", 1, "S", "Нет Битчей", "Отправил «no bitches» или «do you have any bitches»", "No Bitches", "Sent «no bitches» or «do you have any bitches»", ""], ["genz_didnt_ask", "special", "🤷", "common", 1, "S", "Не Спрашивал", "Отправил «didn't ask» или «nobody asked»", "Didn't Ask", "Sent «didn't ask» or «nobody asked»", ""], ["genz_npc", "special", "🤖", "rare", 1, "S", "NPC", "Отправил сообщение с «npc» или «npc behavior»", "NPC", "Sent a message containing «npc» or «npc behavior»", ""], ["genz_fr_fr", "special", "💯", "common", 1, "S", "Факт Факт", "Отправил «fr fr», «frfr», или «for real»", "Fr Fr", "Sent «fr fr», «frfr», or «for real»", ""], ["genz_hit_diff", "special", "💥", "rare", 1, "S", "Бьёт Иначе", "Отправил «hit different» или «hits different»", "Hits Different", "Sent «hit different» or «hits different»", ""], ["genz_deadass", "special", "💀", "common", 1, "S", "Дедасс", "Отправил «deadass»", "Deadass", "Sent a message containing «deadass»", ""], ["genz_big_brain", "special", "🧠", "rare", 1, "S", "Большой Мозг", "Отправил «big brain» или «5head»", "Big Brain", "Sent «big brain» or «5head»", ""], ["tiktok_pov", "special", "📱", "common", 1, "S", "PoV", "Отправил «pov:» или «point of view»", "PoV", "Sent «pov:» or «point of view»", ""], ["tiktok_fyp", "special", "🎯", "common", 1, "S", "FYP", "Отправил «fyp», «for you page» или «for you»", "FYP", "Sent «fyp», «for you page», or «for you»", ""], ["tiktok_duet", "special", "🎤", "common", 1, "S", "Дуэт", "Отправил «duet» в контексте тиктока", "TikTok Duet", "Sent «duet» in a TikTok context", ""], ["tiktok_stitched", "special", "✂️", "common", 1, "S", "Стич", "Отправил «stitch this» или «stitched»", "Stitched", "Sent «stitch this» or «stitched»", ""], ["tiktok_live", "special", "🔴", "common", 1, "S", "Тикток Лайв", "Отправил «go live» или «tiktok live»", "TikTok Live", "Sent «go live» or «tiktok live»", ""], ["tiktok_algo", "special", "⚙️", "rare", 1, "S", "Алгоритм", "Отправил «the algorithm» или «feed the algorithm»", "The Algorithm", "Sent «the algorithm» or «feed the algorithm»", ""], ["tiktok_sounds", "special", "🔊", "common", 1, "S", "Использую Звук", "Отправил «use this sound» или «using this sound»", "Use This Sound", "Sent «use this sound» or «using this sound»", ""], ["tiktok_greenscreen", "special", "💚", "common", 1, "S", "Зелёный Экран", "Отправил «green screen»", "Green Screen", "Sent «green screen»", ""], ["tiktok_ratio_comment", "special", "📊", "rare", 1, "S", "Комментарий Рейшо", "Отправил «ratio» в ответ на чужое сообщение", "Ratio Comment", "Sent «ratio» as a reply", ""], ["tiktok_foryou", "special", "💫", "common", 1, "S", "Рекомендации", "Отправил «for you» или «landed on your fyp»", "For You", "Sent «for you» or «landed on your fyp»", ""], ["tiktok_tok", "special", "🎵", "common", 1, "S", "ТикТокер", "Отправил «tiktok» в сообщении", "TikToker", "Sent a message containing «tiktok»", ""], ["insta_reel", "special", "🎥", "common", 1, "S", "Рилс", "Отправил «reel» или «reels»", "Reels", "Sent a message containing «reel» or «reels»", ""], ["insta_story", "special", "⭕", "common", 1, "S", "Сториз", "Отправил «story» или «insta story»", "Story Time", "Sent «story» or «insta story»", ""], ["insta_close_friends", "special", "💚", "rare", 1, "S", "Близкие Друзья", "Отправил «close friends» или «cf»", "Close Friends", "Sent «close friends» or «cf»", ""], ["insta_collab", "special", "🤝", "common", 1, "S", "Коллаб", "Отправил «collab» или «collaboration»", "Collab", "Sent «collab» or «collaboration»", ""], ["insta_dm", "special", "💌", "common", 1, "S", "DM Меня", "Отправил «dm me», «slide into dms», или «check your dms»", "DM Me", "Sent «dm me», «slide into dms», or «check your dms»", ""], ["insta_aesthetic", "special", "🎨", "rare", 1, "S", "Эстетика", "Отправил «aesthetic» или «core aesthetic»", "Aesthetic", "Sent «aesthetic» or «core aesthetic»", ""], ["insta_follow_back", "special", "👀", "common", 1, "S", "Взаимная Подписка", "Отправил «follow back» или «f4f»", "Follow Back", "Sent «follow back» or «f4f»", ""], ["insta_explore", "special", "🔍", "common", 1, "S", "Страница Обзора", "Отправил «explore page» или «on the explore»", "Explore Page", "Sent «explore page» or «on the explore»", ""], ["twitter_ratio_l", "special", "📉", "rare", 1, "S", "L + Рейшо", "Отправил «L +» или «L + ratio»", "L + Ratio", "Sent «L +» or «L + ratio»", ""], ["twitter_w", "special", "🏆", "common", 1, "S", "W", "Отправил «W» или «taking the W»", "W", "Sent «W» or «taking the W»", ""], ["twitter_l", "special", "📉", "common", 1, "S", "L", "Отправил «took an L» или «big L»", "L", "Sent «took an L» or «big L»", ""], ["twitter_thread", "special", "🧵", "rare", 1, "S", "Тред", "Отправил «thread» или «a thread»", "Thread", "Sent «thread» or «a thread»", ""], ["twitter_quote_tweet", "special", "💬", "common", 1, "S", "Цитата", "Отправил «quote tweet» или «quote this»", "Quote Tweet", "Sent «quote tweet» or «quote this»", ""], ["alpha_skibidi", "special", "🚽", "rare", 1, "S", "Скибиди", "Отправил «skibidi»", "Skibidi", "Sent a message containing «skibidi»", ""], ["alpha_sigma_ohio", "special", "🏠", "rare", 1, "S", "Огайо", "Отправил «ohio» или «only in ohio»", "Ohio", "Sent «ohio» or «only in ohio»", ""], ["alpha_fanum_tax", "special", "💸", "rare", 1, "S", "Фанум Такс", "Отправил «fanum tax»", "Fanum Tax", "Sent «fanum tax»", ""], ["alpha_rizz_w", "special", "🎯", "rare", 1, "S", "Безграничный Ризз", "Отправил «rizzler» или «unspoken rizz»", "Rizz W", "Sent «rizzler» or «unspoken rizz»", ""], ["alpha_hawk_tuah", "special", "🦅", "legendary", 1, "S", "Хок Туа", "Отправил «hawk tuah»", "Hawk Tuah", "Sent «hawk tuah»", ""], ["alpha_gyatt", "special", "😳", "rare", 1, "S", "Гайат", "Отправил «gyatt» или «gyat»", "Gyatt", "Sent «gyatt» or «gyat»", ""], ["alpha_mewing", "special", "😤", "common", 1, "S", "Мьюинг", "Отправил «mewing»", "Mewing", "Sent a message containing «mewing»", ""], ["alpha_looksmaxx", "special", "💎", "rare", 1, "S", "Луксмакс", "Отправил «looksmaxxing» или «looksmax»", "Looksmax", "Sent «looksmaxxing» or «looksmax»", ""], ["alpha_gooning", "special", "🧌", "rare", 1, "S", "Гунинг", "Отправил «gooning»", "Gooning", "Sent a message containing «gooning»", ""], ["alpha_glaze", "special", "🪟", "common", 1, "S", "Глейз", "Отправил «glazing» или «glaze»", "Glazing", "Sent «glazing» or «glaze»", ""], ["alpha_aura", "special", "✨", "rare", 1, "S", "Аура", "Отправил «aura» или «negative aura»", "Aura", "Sent «aura» or «negative aura»", ""], ["alpha_cooked", "special", "🍳", "common", 1, "S", "Сгорел", "Отправил «cooked» или «you're cooked»", "Cooked", "Sent «cooked» or «you're cooked»", ""], ["alpha_bomboclat", "special", "💥", "rare", 1, "S", "Бомбоклат", "Отправил «bomboclat»", "Bomboclat", "Sent «bomboclat»", ""], ["alpha_what_da_dog", "special", "🐶", "rare", 1, "S", "Что Делает Собака", "Отправил «what da dog doin»", "What Da Dog Doin", "Sent «what da dog doin»", ""], ["alpha_bro_cooked", "special", "🧑‍🍳", "common", 1, "S", "Бро Сгорел", "Отправил «bro is cooked» или «bro cooked»", "Bro Is Cooked", "Sent «bro is cooked» or «bro cooked»", ""], ["alpha_bro_told", "special", "🗣️", "common", 1, "S", "Бро Сказал", "Отправил «bro said», «bro told me» или «bro thought»", "Bro Told", "Sent «bro said», «bro told me», or «bro thought»", ""], ["alpha_ts_real", "special", "💯", "rare", 1, "S", "Это Реально", "Отправил «ts is real», «this is real»", "This Is Real", "Sent «ts is real» or «this is real»", ""], ["alpha_aint_real", "special", "🤯", "rare", 1, "S", "Это Нереально", "Отправил «ain't real», «this ain't real»", "Ain't Real", "Sent «ain't real» or «this ain't real»", ""], ["alpha_nuh_uh", "special", "🙅", "common", 1, "S", "Нет", "Отправил «nuh uh» или «nuh-uh»", "Nuh Uh", "Sent «nuh uh» or «nuh-uh»", ""], ["alpha_yuh", "special", "👍", "common", 1, "S", "Юх", "Отправил «yuh», «yuh yuh» или «yurrr»", "Yuh", "Sent «yuh», «yuh yuh», or «yurrr»", ""], ["alpha_its_giving", "special", "💁", "rare", 1, "S", "Это Даёт", "Отправил «it's giving» или «its giving»", "It's Giving", "Sent «it's giving» or «its giving»", ""], ["alpha_ate_no_left", "special", "🍽️", "rare", 1, "S", "Съел И Ничего", "Отправил «ate and left no crumbs»", "Ate, Left No Crumbs", "Sent «ate and left no crumbs»", ""], ["alpha_mother", "special", "👑", "rare", 1, "S", "Матушка", "Отправил «mother» (в мемном контексте)", "Mother", "Sent «mother» (in meme context)", ""], ["alpha_very_demure", "special", "🌸", "rare", 1, "S", "Очень Скромно", "Отправил «very demure» или «very mindful»", "Very Demure", "Sent «very demure» or «very mindful»", ""], ["alpha_no_skips", "special", "⏭️", "common", 1, "S", "Без Скипов", "Отправил «no skips» или «banger»", "No Skips", "Sent «no skips» or «banger»", ""], ["alpha_sped_up", "special", "⏩", "common", 1, "S", "Ускорено", "Отправил «sped up» или «slowed + reverb»", "Sped Up", "Sent «sped up» or «slowed + reverb»", ""], ["alpha_we_are_so_back", "special", "💪", "legendary", 1, "S", "Мы Вернулись", "Отправил «we are so back» или «we're so back»", "We Are SO Back", "Sent «we are so back» or «we're so back»", ""], ["alpha_its_over", "special", "😔", "rare", 1, "S", "Всё Кончено", "Отправил «it's over» или «its over»", "It's Over", "Sent «it's over» or «its over»", ""], ["alpha_real", "special", "💯", "common", 1, "S", "Реальный", "Отправил «real» или «realest»", "Real", "Sent «real» or «realest»", ""], ["alpha_cap", "special", "🧢", "common", 1, "S", "Кэп", "Отправил «cap» или «capping»", "Cap", "Sent «cap» or «capping»", ""], ["alpha_mf", "special", "🤦", "common", 1, "S", "МФ", "Отправил «mf» или «this mf»", "MF", "Sent «mf» or «this mf»", ""], ["alpha_buss", "special", "🔥", "rare", 1, "S", "Басс", "Отправил «buss» или «bussin bussin»", "Buss", "Sent «buss» or «bussin bussin»", ""], ["alpha_pmo", "special", "😤", "common", 1, "S", "PMO", "Отправил «pmo» или «pisses me off»", "PMO", "Sent «pmo» or «pisses me off»", ""], ["alpha_type_beat", "special", "🎵", "rare", 1, "S", "Тайп Бит", "Отправил «type beat» (напр. «lofi type beat»)", "Type Beat", "Sent «type beat» (e.g. «lofi type beat»)", ""], ["alpha_understood_assignment", "special", "✅", "legendary", 5, "S", "Мастер Задания", "Отправил «understood the assignment» 5 раз", "Assignment Master", "Sent «understood the assignment» 5 times", ""], ["meme_ngl", "special", "🫣", "common", 1, "S", "НГЛ", "Отправил «ngl» или «not gonna lie»", "NGL", "Sent «ngl» or «not gonna lie»", ""], ["meme_tbh", "special", "🤷", "common", 1, "S", "Честно", "Отправил «tbh» или «to be honest»", "TBH", "Sent «tbh» or «to be honest»", ""], ["meme_imo", "special", "💬", "common", 1, "S", "ПМО", "Отправил «imo» или «in my opinion»", "IMO", "Sent «imo» or «in my opinion»", ""], ["meme_istg", "special", "🤬", "common", 1, "S", "Клянусь", "Отправил «istg» или «i swear to god»", "ISTG", "Sent «istg» or «i swear to god»", ""], ["meme_ong", "special", "💯", "common", 1, "S", "ОНГ", "Отправил «ong» или «on god»", "ONG", "Sent «ong» or «on god»", ""], ["meme_say_less", "special", "🤐", "common", 1, "S", "Больше Не Надо", "Отправил «say less»", "Say Less", "Sent «say less»", ""], ["meme_it_do_be", "special", "😔", "common", 1, "S", "Ну Бывает", "Отправил «it do be like that»", "It Do Be", "Sent «it do be like that»", ""], ["meme_ong_fr", "special", "🔥", "rare", 1, "S", "Ong Fr", "Отправил «ong fr» или «on god for real»", "Ong Fr", "Sent «ong fr» or «on god for real»", ""], ["meme_bestie", "special", "👫", "common", 1, "S", "Бести", "Отправил «bestie»", "Bestie", "Sent a message containing «bestie»", ""], ["meme_periodt", "special", "💅", "common", 1, "S", "Период", "Отправил «periodt» или «period»", "Periodt", "Sent «periodt» or «period.»", ""], ["meme_no_printer", "special", "🖨️", "rare", 1, "S", "Только Факты", "Отправил «facts no printer»", "Facts No Printer", "Sent «facts no printer»", ""], ["meme_sending", "special", "😂", "common", 1, "S", "В Потоке", "Отправил «i'm sending» или «sending me»", "Sending Me", "Sent «i'm sending» or «sending me»", ""], ["meme_im_weak", "special", "😵", "common", 1, "S", "Без Сил", "Отправил «i'm weak» или «im dead»", "I'm Weak", "Sent «i'm weak» or «im dead»", ""], ["meme_dead", "special", "💀", "common", 1, "S", "Мёртвый", "Отправил «im dead» или «i'm dying»", "I'm Dead", "Sent «im dead» or «i'm dying»", ""], ["meme_whats_the_vibe", "special", "✨", "common", 1, "S", "Какой Вайб", "Отправил «what's the vibe» или «what's the energy»", "What's the Vibe", "Sent «what's the vibe» or «what's the energy»", ""], ["meme_hold_on", "special", "🛑", "common", 1, "S", "Стоп", "Отправил «hold on step bro» или «hold on»", "Hold On", "Sent «hold on step» or «hold on»", ""], ["meme_not_me", "special", "🙈", "common", 1, "S", "Не Я", "Отправил «not me» или «not me doing»", "Not Me", "Sent «not me» or «not me doing»", ""], ["meme_core", "special", "🎯", "rare", 1, "S", "Кор", "Отправил «core» как часть эстетики (напр. «cottagecore»)", "Core", "Sent «core» as part of an aesthetic (e.g. «cottagecore»)", ""], ["meme_ate", "special", "🍽️", "common", 1, "S", "Съел", "Отправил «ate» или «she ate»", "Ate", "Sent «ate» or «she ate»", ""], ["meme_snatched", "special", "💅", "rare", 1, "S", "Снатчед", "Отправил «snatched» или «outfit snatched»", "Snatched", "Sent «snatched» or «outfit snatched»", ""], ["meme_slaps", "special", "🎵", "common", 1, "S", "Слэпс", "Отправил «this slaps» или «song slaps»", "Slaps", "Sent «this slaps» or «song slaps»", ""], ["meme_no_thoughts", "special", "🫥", "rare", 1, "S", "Пустая Голова", "Отправил «no thoughts head empty»", "No Thoughts", "Sent «no thoughts head empty»", ""], ["meme_rotting", "special", "😴", "rare", 1, "S", "Гнию", "Отправил «rotting in bed» или «bed rotting»", "Bed Rotting", "Sent «rotting in bed» or «bed rotting»", ""], ["meme_villain_arc", "special", "😈", "legendary", 1, "S", "Вилейн Эра", "Отправил «villain arc» или «entering villain arc»", "Villain Arc", "Sent «villain arc» or «entering villain arc»", ""], ["meme_main_char_energy", "special", "⭐", "rare", 1, "S", "Энергия Главного", "Отправил «main character energy»", "Main Character Energy", "Sent «main character energy»", ""], ["meme_pookie", "special", "🐻", "common", 1, "S", "Пуки", "Отправил «pookie»", "Pookie", "Sent a message containing «pookie»", ""], ["meme_beige_flag", "special", "🏳️", "rare", 1, "S", "Бежевый Флаг", "Отправил «beige flag»", "Beige Flag", "Sent «beige flag»", ""], ["meme_red_flag", "special", "🚩", "common", 1, "S", "Красный Флаг", "Отправил «red flag» или «🚩🚩🚩»", "Red Flag", "Sent «red flag» or «🚩🚩🚩»", ""], ["meme_green_flag", "special", "✅", "common", 1, "S", "Зелёный Флаг", "Отправил «green flag»", "Green Flag", "Sent «green flag»", ""], ["meme_ratioed", "special", "📊", "rare", 1, "S", "Рейшоед", "Отправил «ratioed»", "Ratioed", "Sent «ratioed»", ""], ["meme_touch_grass_100", "special", "🌿", "legendary", 10, "S", "Садовник", "Написал «touch grass» 10 раз. Выйди на улицу!", "Grass Toucher", "Sent «touch grass» 10 times. Go outside!", ""], ["meme_yap", "special", "🗣️", "common", 1, "S", "Яп", "Отправил «yapping» или «yap session»", "Yap", "Sent «yapping» or «yap session»", ""], ["meme_understood_x10", "special", "✅", "legendary", 10, "S", "Суперисполнитель", "Отправил «understood the assignment» 10 раз", "Assignment God", "Sent «understood the assignment» 10 times", ""], ["meme_lowk_unhinged", "special", "🤪", "rare", 1, "S", "Немного Неуравновешен", "Отправил «lowkey unhinged» или «unhinged»", "Lowkey Unhinged", "Sent «lowkey unhinged» or «unhinged»", ""], ["meme_ate_that", "special", "🍽️", "rare", 1, "S", "Съел Это", "Отправил «ate that» или «absolutely ate»", "Ate That", "Sent «ate that» or «absolutely ate»", ""], ["meme_understood_assignment_2", "special", "🎯", "legendary", 3, "S", "Троекратный Исполнитель", "Отправил «understood the assignment» 3 раза", "Triple Assignment", "Sent «understood the assignment» 3 times", ""], ["meme_zero_rizz", "special", "📉", "rare", 1, "S", "Ноль Ризза", "Отправил «zero rizz» или «negative rizz»", "Zero Rizz", "Sent «zero rizz» or «negative rizz»", ""], ["meme_W_rizz", "special", "🏆", "legendary", 1, "S", "W Ризз", "Отправил «W rizz» или «ultimate rizz»", "W Rizz", "Sent «W rizz» or «ultimate rizz»", ""], ["meme_banger", "special", "🎵", "common", 1, "S", "Банер", "Отправил «banger» или «absolute banger»", "Banger", "Sent «banger» or «absolute banger»", ""], ["meme_mid_song", "special", "😐", "common", 1, "S", "Мид Трек", "Отправил «mid song» или «that song is mid»", "Mid Song", "Sent «mid song» or «that song is mid»", ""], ["meme_frfr_ong", "special", "💯", "rare", 1, "S", "Fr Fr Ong", "Отправил «frfr ong» или «for real on god»", "Frfr Ong", "Sent «frfr ong» or «for real on god»", ""], ["meme_looksmaxx_grind", "special", "💪", "legendary", 1, "S", "Луксмакс Гринд", "Отправил «looksmaxxing grind» или «maxxing»", "Looksmaxx Grind", "Sent «looksmaxxing grind» or «maxxing»", ""], ["alpha_rizz_up", "special", "💫", "rare", 1, "S", "Ризз Ап", "Отправил «rizz up» или «rizzed her up»", "Rizz Up", "Sent «rizz up» or «rizzed her up»", ""], ["alpha_ohio_only", "special", "🏠", "legendary", 3, "S", "Только В Огайо", "Отправил «only in ohio» 3 раза", "Only In Ohio", "Sent «only in ohio» 3 times", ""]];
+    let achList = null, achById = null, achByStat = null;
+    function achEnsureCatalog() {
+        if (achList) return;
+        achList = []; achById = Object.create(null); achByStat = Object.create(null);
+        for (let i = 0; i < ACH_RAW.length; i++) {
+            const r = ACH_RAW[i];
+            const item = {
+                id:r[0], category:r[1], icon:r[2], rarity:r[3], target:r[4],
+                is_secret:r[5].indexOf("S") !== -1,
+                requires_threshold:r[5].indexOf("T") !== -1 ? parseInt(r[5].replace("T", ""), 10) || 0 : 0,
+                name_ru:r[6], desc_ru:r[7], name_en:r[8], desc_en:r[9], stat_field:r[10]
+            };
+            achList.push(item);
+            achById[item.id] = item;
+            if (item.stat_field && item.target > 0) {
+                if (!achByStat[item.stat_field]) achByStat[item.stat_field] = [];
+                achByStat[item.stat_field].push(item);
+            }
+        }
+    }
+    function achDefaultStats() {
+        return {
+            messages_sent:0, photos_sent:0, videos_sent:0, voice_sent:0, stickers_sent:0,
+            gifs_sent:0, files_sent:0, audios_sent:0, spoilers_sent:0, edits_made:0,
+            replies_made:0, reactions_made:0, polls_created:0, dice_rolled:0,
+            unique_chats:[], private_chats:[], group_chats:[], channel_chats:[], bot_chats:[],
+            days_active:[], fire_streak:0, fire_streaks:{},
+            _genz_understood_count:0, _genz_touch_grass_count:0, _genz_ohio_count:0
+        };
+    }
+    const achState = {
+        subscribed:false, restored:false, loading:false, saving:false, dirty:false,
+        accountId:null, accounts:Object.create(null),
+        unlocked:Object.create(null), stats:achDefaultStats(), savedBaseBio:"",
+        saveTimer:null, bioTimer:null, recentTimestamps:[], seenSignatures:Object.create(null), lastReactionAt:0,
+        toastSeq:0, modalOpen:false, listeners:new Set()
+    };
+    function achCommitActiveToAccounts() {
+        if (!achState.accountId) return;
+        achState.accounts[achState.accountId] = {
+            unlocked:achState.unlocked,
+            stats:achState.stats,
+            savedBaseBio:achState.savedBaseBio || ""
+        };
+    }
+    function achSyncAccount(nextId) {
+        const me = currentUser(), target = nextId || (me && me.id ? String(me.id) : null);
+        if (!target || target === achState.accountId) return;
+        if (achState.bioTimer && typeof global.clearTimeout === "function") {
+            global.clearTimeout(achState.bioTimer);
+            achState.bioTimer = null;
+        }
+        achState.recentTimestamps = [];
+        achState.seenSignatures = Object.create(null);
+        achState.lastReactionAt = 0;
+        if (achState.accountId) achCommitActiveToAccounts();
+        achState.accountId = target;
+        const bucket = achState.accounts[target];
+        if (bucket && typeof bucket === "object") {
+            achState.unlocked = bucket.unlocked && typeof bucket.unlocked === "object" ? bucket.unlocked : Object.create(null);
+            achState.stats = achNormalizeStats(bucket.stats);
+            achState.savedBaseBio = typeof bucket.savedBaseBio === "string" ? bucket.savedBaseBio : "";
+        } else {
+            // Preserve pre-login session progress only if no account was bound yet.
+            achState.unlocked = Object.create(null);
+            achState.stats = achDefaultStats();
+            achState.savedBaseBio = "";
+            achCommitActiveToAccounts();
+        }
+        achEmit();
+    }
+    function achEmit() {
+        achState.listeners.forEach(fn => { try { fn(); } catch (_) { void _; } });
+    }
+    function achIsRussian() {
+        try {
+            const lang = uiLanguage();
+            return lang === "ru" || lang === "uk" || lang === "be";
+        } catch (_) { return false; }
+    }
+    function achName(a) { return achIsRussian() ? a.name_ru : a.name_en; }
+    function achDesc(a) { return achIsRussian() ? a.desc_ru : a.desc_en; }
+    function achUnlockedCount() {
+        achEnsureCatalog();
+        let n = 0;
+        for (const k in achState.unlocked) if (achState.unlocked[k] && achById[k]) n++;
+        return n;
+    }
+    function achPath() {
+        try {
+            const c = files && typeof files.getConstants === "function" ? files.getConstants() : null;
+            return c && typeof c.DocumentsDirPath === "string" ? c.DocumentsDirPath.replace(/\/$/, "") + "/" + ACH_FILE : null;
+        } catch (_) { return null; }
+    }
+    function achScheduleSave() {
+        achState.dirty = true;
+        if (!files || typeof files.writeFile !== "function") return;
+        if (achState.saveTimer && typeof global.clearTimeout === "function") global.clearTimeout(achState.saveTimer);
+        achState.saveTimer = later(() => {
+            achState.saveTimer = null;
+            achSaveNow();
+        }, 1500, false);
+    }
+    function achSaveNow() {
+        if (!files || typeof files.writeFile !== "function") return;
+        if (achState.saving) { achState.dirty = true; return; }
+        achState.saving = true;
+        achState.dirty = false;
+        achSyncAccount();
+        achCommitActiveToAccounts();
+        const payload = JSON.stringify({
+            version:2,
+            accounts:achState.accounts
+        });
+        Promise.resolve().then(() => files.writeFile("documents", ACH_FILE, payload, "utf8")).then(
+            () => { achState.saving = false; if (achState.dirty) achSaveNow(); },
+            () => { achState.saving = false; }
+        );
+    }
+    function achNormalizeStats(raw) {
+        const base = achDefaultStats();
+        if (!raw || typeof raw !== "object") return base;
+        for (const k in base) {
+            if (Array.isArray(base[k])) base[k] = Array.isArray(raw[k]) ? raw[k].slice(0, 5000) : [];
+            else if (typeof base[k] === "number") base[k] = typeof raw[k] === "number" && Number.isFinite(raw[k]) ? raw[k] : 0;
+            else if (typeof base[k] === "object") base[k] = raw[k] && typeof raw[k] === "object" && !Array.isArray(raw[k]) ? Object.assign({}, raw[k]) : {};
+        }
+        return base;
+    }
+    function achMergeBucket(targetId, data) {
+        if (!targetId || !data || typeof data !== "object") return;
+        const existing = achState.accounts[targetId] || {unlocked:Object.create(null), stats:achDefaultStats(), savedBaseBio:""};
+        if (data.unlocked && typeof data.unlocked === "object") {
+            for (const id in data.unlocked) if (data.unlocked[id] && !existing.unlocked[id]) existing.unlocked[id] = data.unlocked[id];
+        }
+        const norm = achNormalizeStats(data.stats);
+        for (const k in norm) {
+            if (Array.isArray(norm[k])) {
+                const seen = new Set(existing.stats[k] || []);
+                norm[k].forEach(x => seen.add(x));
+                existing.stats[k] = Array.from(seen).slice(0, 5000);
+            } else if (typeof norm[k] === "number") {
+                existing.stats[k] = Math.max(existing.stats[k] || 0, norm[k]);
+            } else if (norm[k] && typeof norm[k] === "object") {
+                existing.stats[k] = Object.assign({}, norm[k], existing.stats[k] || {});
+            }
+        }
+        if (typeof data.savedBaseBio === "string" && data.savedBaseBio && !existing.savedBaseBio) existing.savedBaseBio = data.savedBaseBio;
+        achState.accounts[targetId] = existing;
+    }
+    function achRestore() {
+        achSyncAccount();
+        if (!features.achievements || !files || achState.restored || achState.loading) return;
+        const path = achPath();
+        if (!path) return;
+        achState.loading = true;
+        Promise.resolve().then(() => files.fileExists(path)).then(ex => ex ? files.readFile(path, "utf8") : null).then(text => {
+            achState.loading = false;
+            achState.restored = true;
+            if (!text) return;
+            try {
+                const parsed = JSON.parse(text);
+                if (!parsed || typeof parsed !== "object") return;
+                if (parsed.version === 2 && parsed.accounts && typeof parsed.accounts === "object") {
+                    for (const aid in parsed.accounts) achMergeBucket(String(aid), parsed.accounts[aid]);
+                } else if (parsed.accountId) {
+                    achMergeBucket(String(parsed.accountId), parsed);
+                }
+                const cur = achState.accountId;
+                if (cur && achState.accounts[cur]) {
+                    achState.unlocked = achState.accounts[cur].unlocked;
+                    achState.stats = achState.accounts[cur].stats;
+                    achState.savedBaseBio = achState.accounts[cur].savedBaseBio;
+                }
+                achEmit();
+            } catch (_) { void _; }
+        }, () => { achState.loading = false; });
+    }
+    function achPlaySound(isRare) {
+        if (!settings.achievementsSounds) return;
+        try {
+            const su = inspectedExport(11557, "playSound");
+            if (typeof su === "function") su(isRare ? "stream_started" : "message1");
+        } catch (_) { void _; }
+    }
+    function achToastUnlock(ach) {
+        if (!settings.achievementsToasts) return;
+        try {
+            const rInfo = ACH_RARITIES[ach.rarity] || ACH_RARITIES.common;
+            const title = achIsRussian() ? "\ud83c\udfc6 \u0414\u043e\u0441\u0442\u0438\u0436\u0435\u043d\u0438\u0435 \u0440\u0430\u0437\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u043d\u043e!" : "\ud83c\udfc6 Achievement Unlocked!";
+            const msg = title + "\n" + ach.icon + " " + achName(ach) + " " + rInfo.emoji;
+            showToast(reviewUI(), "bettercord-ach:" + (++achState.toastSeq), msg, bcIcon(9340, "TrophyIcon"));
+        } catch (_) { void _; }
+    }
+    function achStripBioLine(bio) {
+        if (!bio || typeof bio !== "string") return "";
+        return bio.replace(/(?:^|\r?\n)(?:\ud83c\udfc6)\s*(?:Achievements|\u0414\u043e\u0441\u0442\u0438\u0436\u0435\u043d\u0438\u044f)[^\r\n]*/gi, "").trim();
+    }
+    function achFetchBio(cb) {
+        try {
+            const me = currentUser(), uid = me && me.id;
+            const upStore = inspectedExport(7735, "default");
+            if (upStore && typeof upStore.getUserProfile === "function" && uid) {
+                const prof = upStore.getUserProfile(uid);
+                if (prof && typeof prof.bio === "string" && prof.bio.length > 0) { cb(prof.bio); return; }
+            }
+            if (me && typeof me.bio === "string" && me.bio.length > 0) { cb(me.bio); return; }
+            httpCall("get", {url:"/users/@me/profile"}).then(res => {
+                const d = res && res.body !== undefined ? res.body : res;
+                const fetched = (d && d.user_profile && typeof d.user_profile.bio === "string" && d.user_profile.bio) ||
+                    (d && d.user && typeof d.user.bio === "string" && d.user.bio) ||
+                    (d && typeof d.bio === "string" && d.bio) || "";
+                cb(fetched || achState.savedBaseBio || "");
+            }, () => cb(achState.savedBaseBio || ""));
+        } catch (_) { cb(achState.savedBaseBio || ""); }
+    }
+    function achApplyBio(newBio, rawBio, notifyToast) {
+        const me = currentUser();
+        if (rawBio !== undefined && rawBio !== null && newBio.trim() === String(rawBio).trim()) {
+            if (notifyToast) showToast(reviewUI(), "bettercord-ach:" + (++achState.toastSeq), tr("Bio already up to date"), bcIcon(9340, "TrophyIcon"));
+            return Promise.resolve(true);
+        }
+        return httpCall("patch", {url:"/users/@me/profile", body:{bio:newBio}}).then(() => {
+            if (me) me.bio = newBio;
+            const upStore = inspectedExport(7735, "default");
+            const prof = me && upStore && typeof upStore.getUserProfile === "function" ? upStore.getUserProfile(me.id) : null;
+            if (prof) prof.bio = newBio;
+            if (notifyToast) showToast(reviewUI(), "bettercord-ach:" + (++achState.toastSeq), tr("Updated bio with achievement progress"), bcIcon(9340, "TrophyIcon"));
+            return true;
+        }, () => {
+            if (notifyToast) showToast(reviewUI(), "bettercord-ach:" + (++achState.toastSeq), tr("Couldn't update Discord bio"), bcIcon(9340, "TrophyIcon"));
+            return false;
+        });
+    }
+    function achSyncBio(forceNotify) {
+        try {
+            achEnsureCatalog();
+            const me = currentUser();
+            if (!me) return;
+            achFetchBio(rawBio => {
+                const unlockedCount = achUnlockedCount(), totalCount = achList.length;
+                const pct = totalCount ? Math.round((unlockedCount / totalCount) * 100) : 0;
+                const achLine = (achIsRussian() ? "\ud83c\udfc6 \u0414\u043e\u0441\u0442\u0438\u0436\u0435\u043d\u0438\u044f: " : "\ud83c\udfc6 Achievements: ") + unlockedCount + "/" + totalCount + " (" + pct + "%)";
+                const cleanBio = achStripBioLine(rawBio);
+                if (cleanBio && (!achState.savedBaseBio || cleanBio.length >= achState.savedBaseBio.length)) {
+                    achState.savedBaseBio = cleanBio;
+                    achScheduleSave();
+                }
+                const base = cleanBio || achState.savedBaseBio || "";
+                let newBio = achLine;
+                if (base) {
+                    const maxBase = 190 - (achLine.length + 1);
+                    if (base.length > maxBase) {
+                        const trimmed = base.slice(0, Math.max(0, maxBase)).replace(/\s+$/, "");
+                        newBio = trimmed ? trimmed + "\n" + achLine : achLine;
+                    } else newBio = base + "\n" + achLine;
+                }
+                if (newBio.length > 190) newBio = newBio.slice(0, 190);
+                achApplyBio(newBio, rawBio, forceNotify);
+            });
+        } catch (_) { void _; }
+    }
+    function achRemoveBio(notifyToast) {
+        try {
+            if (achState.bioTimer && typeof global.clearTimeout === "function") {
+                global.clearTimeout(achState.bioTimer);
+                achState.bioTimer = null;
+            }
+            achFetchBio(rawBio => {
+                const restore = achState.savedBaseBio ? achState.savedBaseBio : (rawBio ? achStripBioLine(rawBio) : "");
+                achApplyBio(restore, rawBio, notifyToast);
+            });
+        } catch (_) { void _; }
+    }
+    function achScheduleBioUpdate(immediate) {
+        if (!settings.achievementsBioSync) return;
+        if (achState.bioTimer && typeof global.clearTimeout === "function") {
+            global.clearTimeout(achState.bioTimer);
+            achState.bioTimer = null;
+        }
+        if (immediate) achSyncBio(false);
+        else achState.bioTimer = later(() => { achState.bioTimer = null; achSyncBio(false); }, 180000, false);
+    }
+    function achConfirmBioSync(onConfirm) {
+        const title = tr("Add achievements to bio?");
+        const msg = tr("This appends your achievement progress at the bottom of your Discord About Me bio. If your bio exceeds 190 characters, text at the bottom will be trimmed. Your original bio is saved locally so you can restore it anytime.");
+        if (RN && RN.Alert && typeof RN.Alert.alert === "function") {
+            RN.Alert.alert(title, msg, [
+                {text:tr("Cancel"), style:"cancel"},
+                {text:tr("Enable"), onPress:onConfirm}
+            ]);
+        } else onConfirm();
+    }
+    function achTryUnlock(achId) {
+        achEnsureCatalog();
+        if (!achId || achState.unlocked[achId]) return;
+        const ach = achById[achId];
+        if (!ach) return;
+        if (ach.requires_threshold > 0 && (achState.stats.messages_sent || 0) < ach.requires_threshold) return;
+        achState.unlocked[achId] = {date:new Date().toISOString(), timestamp:Date.now()};
+        patchHit("achievements");
+        achPlaySound(ach.rarity !== "common" && ach.rarity !== "uncommon");
+        achToastUnlock(ach);
+        achScheduleSave();
+        achScheduleBioUpdate(false);
+        achEmit();
+    }
+    function achCheckThreshold(field, value) {
+        achEnsureCatalog();
+        const list = achByStat[field];
+        if (!list) return;
+        for (let i = 0; i < list.length; i++) if (value >= list[i].target) achTryUnlock(list[i].id);
+    }
+    function achTodayStr() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function achDetectGifs(content, attachments, embeds) {
+        const text = typeof content === "string" ? content : "";
+        if (/(?:https?:\/\/)?(?:[a-zA-Z0-9-]+\.)?(?:tenor\.com|giphy\.com)\/\S+/i.test(text) ||
+            /https?:\/\/\S+\.gifv?(?:[\?#]\S*)?$/i.test(text.trim())) return true;
+        if (Array.isArray(attachments)) for (let i = 0; i < attachments.length; i++) {
+            const a = attachments[i] || {}, ct = String(a.content_type || a.mimeType || a.type || "").toLowerCase();
+            const fn = String(a.filename || a.name || a.url || "").toLowerCase();
+            if (ct.startsWith("image/gif") || fn.endsWith(".gif") || fn.indexOf(".gif?") !== -1) return true;
+        }
+        if (Array.isArray(embeds)) for (let j = 0; j < embeds.length; j++) {
+            const emb = embeds[j] || {};
+            if (emb.type === "gifv" || (emb.provider && (emb.provider.name === "Tenor" || emb.provider.name === "Giphy"))) return true;
+            if (emb.url && /(?:tenor\.com|giphy\.com|\.gif)/i.test(emb.url)) return true;
+            if (emb.video && emb.video.url && /\.gif/i.test(emb.video.url)) return true;
+        }
+        return false;
+    }
+    function achAnalyzeText(text, now) {
+        if (!text || typeof text !== "string") return;
+        const ts = text.trim();
+        if (!ts) return;
+        const s = achState.stats;
+        if (ts.length === 1 && s.messages_sent >= 50) achTryUnlock("minimalist");
+        if (ts.length >= 3000) achTryUnlock("tolstoy");
+        if (ts.length >= 1500) achTryUnlock("epic_writer");
+        if (ts.length >= 700) achTryUnlock("novelist");
+        if (ts.length >= 300) achTryUnlock("writer");
+        const tl = text.toLowerCase();
+        const unicodeEmojis = text.match(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu) || [];
+        const customEmojis = text.match(/<a?:[a-zA-Z0-9_]+:\d+>/g) || [];
+        const totalEmojis = unicodeEmojis.length + customEmojis.length;
+        const nonEmojiText = text.replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\s]/gu, "").replace(/<a?:[a-zA-Z0-9_]+:\d+>/g, "");
+        if (totalEmojis >= 20) achTryUnlock("emoji_master");
+        if (totalEmojis >= 5 && nonEmojiText.length === 0) achTryUnlock("emoji_only");
+        const lettersOnly = text.replace(/[^a-zA-Z\u0410-\u042f\u0430-\u044f\u0401\u0451]/g, "");
+        if (lettersOnly.length >= 10 && lettersOnly === lettersOnly.toUpperCase()) achTryUnlock("caps_lock");
+        if (ts.length >= 5 && /^\d+$/.test(ts)) achTryUnlock("numbers_only");
+        if (/https?:\/\/\S+/.test(text)) achTryUnlock("link_sharer");
+        const hashtags = text.match(/#[a-zA-Z0-9_]+/g) || [];
+        if (hashtags.length >= 3) achTryUnlock("multi_hashtag");
+        if (hashtags.length >= 1) achTryUnlock("hashtag");
+        const mentions = text.match(/@[a-zA-Z0-9_]+|<@!?\d+>|<@&\d+>/g) || [];
+        if (mentions.length >= 5) achTryUnlock("multi_mention");
+        if (mentions.length >= 1) achTryUnlock("mention");
+        if (text.indexOf("???") !== -1) achTryUnlock("triple_question");
+        if (text.indexOf("??") !== -1) achTryUnlock("double_question");
+        if (text.indexOf("?") !== -1) achTryUnlock("question");
+        if (text.indexOf("!!!") !== -1) achTryUnlock("exclamation");
+        if (text.indexOf("?!") !== -1 || text.indexOf("!?") !== -1) achTryUnlock("interrobang");
+        if (ts.endsWith("...") || ts.endsWith("\u2026")) achTryUnlock("lots_of_dots");
+        if (ts.length >= 8 && /^[01\s]+$/.test(ts) && ts.indexOf("0") !== -1 && ts.indexOf("1") !== -1) achTryUnlock("secret_binary");
+        if (ts.length >= 10 && /^0x[0-9a-fA-F]+$/.test(ts)) achTryUnlock("secret_hex");
+        if (ts.length >= 10 && /^[.\-/\s]+$/.test(ts) && ts.indexOf(".") !== -1 && ts.indexOf("-") !== -1) achTryUnlock("secret_morse");
+        const seqMatch = text.match(/\d{5,}/);
+        if (seqMatch) {
+            const ds = seqMatch[0];
+            let isAsc = true, isDesc = true;
+            for (let k = 0; k < ds.length - 1; k++) {
+                const diff = Number(ds[k + 1]) - Number(ds[k]);
+                if (diff !== 1) isAsc = false;
+                if (diff !== -1) isDesc = false;
+            }
+            if (isAsc || isDesc) achTryUnlock("sequence_numbers");
+        }
+        if (/([\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}])\1{2,}/u.test(text)) achTryUnlock("triple_emoji_combo");
+        if ([":3", ":p", ":d", ":)", ":(", ":-)", ":-(", ":o", ";)", "^_^", "x_x", "xd"].indexOf(ts.toLowerCase()) !== -1) achTryUnlock("emoticon_only");
+        const words = tl.match(/[a-zA-Z\u0410-\u042f\u0430-\u044f\u0401\u04510-9_]{3,}/g) || [];
+        if (words.length >= 3) {
+            const wCount = Object.create(null);
+            for (let w = 0; w < words.length; w++) {
+                wCount[words[w]] = (wCount[words[w]] || 0) + 1;
+                if (wCount[words[w]] >= 3) { achTryUnlock("same_word_3x"); break; }
+            }
+        }
+        const pureWords = text.match(/[a-zA-Z\u0410-\u042f\u0430-\u044f\u0401\u0451]+/g) || [];
+        for (let pw = 0; pw < pureWords.length; pw++) {
+            const pWord = pureWords[pw];
+            if (pWord.length > 25) achTryUnlock("mega_word");
+            if (pWord.length > 15) achTryUnlock("long_word");
+            const pwLow = pWord.toLowerCase();
+            if (pwLow.length >= 4) {
+                if (!/[aeiou\u0430\u0435\u0451\u0438\u043e\u0443\u044b\u044d\u044e\u044f]/.test(pwLow)) achTryUnlock("no_vowels");
+                const ruV = "\u0430\u0435\u0451\u0438\u043e\u0443\u044b\u044d\u044e\u044f", enV = "aeiou";
+                let hasRu = true, hasEn = true;
+                for (let rv = 0; rv < ruV.length; rv++) if (pwLow.indexOf(ruV[rv]) === -1) { hasRu = false; break; }
+                for (let ev = 0; ev < enV.length; ev++) if (pwLow.indexOf(enV[ev]) === -1) { hasEn = false; break; }
+                if (hasRu || hasEn) achTryUnlock("all_vowels");
+            }
+        }
+        if (/(.)\1{14,}/.test(text)) achTryUnlock("mega_repeater");
+        if (/(.)\1{4,}/.test(text)) achTryUnlock("repeater");
+        let scripts = 0;
+        if (/[a-zA-Z]/.test(text)) scripts++;
+        if (/[\u0410-\u042f\u0430-\u044f\u0401\u0451]/.test(text)) scripts++;
+        if (/[\u4e00-\u9fff\u3040-\u309f\u30a0-\u30ff]/.test(text)) scripts++;
+        if (/[\u0600-\u06ff]/.test(text)) scripts++;
+        if (/[\u0590-\u05ff]/.test(text)) scripts++;
+        if (/[\uac00-\ud7af]/.test(text)) scripts++;
+        if (scripts >= 3) achTryUnlock("trilingual");
+        if (scripts >= 2) achTryUnlock("multilingual");
+        const cleanLetters = tl.replace(/[^a-zA-Z\u0410-\u042f\u0430-\u044f\u0401\u0451]/g, "");
+        if (cleanLetters.length >= 5 && cleanLetters === cleanLetters.split("").reverse().join("")) achTryUnlock("secret_palindrome");
+        const secrets = [
+            [/\b42\b/, "secret_42"], [/hello[,]?\s*world/, "secret_hello_world"], [/lorem ipsum/, "secret_lorem"],
+            [/never gonna give you up|rickroll/, "secret_rickroll"], [/uuddlrlrba/, "secret_konami"],
+            [/\b1337\b|l33t|h4x0r/, "secret_1337"], [/3[.,]14159/, "secret_pi"],
+            [/red pill|blue pill/, "secret_matrix"], [/\bgg\b/, "secret_gg"], [/\blol\b/, "secret_lol"],
+            [/\bbruh\b/, "secret_bruh"], [/\bsus\b/, "secret_sus"], [/ok boomer/, "secret_ok_boomer"],
+            [/\b69\b|\bnice\b/, "secret_nice"], [/uwu|owo/, "secret_uwu"], [/\bxd\b/, "secret_xd"],
+            [/^f$|press f/, "secret_f_respect"], [/i'?ll be back/, "secret_terminator"],
+            [/may the force/, "secret_force"], [/wakanda forever/, "secret_wakanda"],
+            [/winter is coming/, "secret_winter_is_coming"], [/\bbazinga\b/, "secret_bazinga"],
+            [/you shall not pass/, "secret_gandalf"], [/we need to go deeper/, "secret_inception"],
+            [/winner winner chicken dinner|chicken dinner/, "secret_chicken_dinner"],
+            [/\bmeow+\b/, "secret_meow"], [/\bwoof+\b|\bbark+\b/, "secret_woof"],
+            [/1[.,]618|golden ratio/, "secret_phi"], [/2[.,]71828/, "secret_e_const"],
+            [/i am your father|i'?m your father/, "secret_father"],
+            [/shut up and take my money/, "secret_shut_up_money"], [/with great power/, "secret_great_power"],
+            [/\belementary\b/, "secret_elementary"], [/to be or not to be/, "secret_to_be"],
+            [/houston[, ]+we have a problem/, "secret_houston"], [/let'?s go to space/, "secret_poehali"],
+            [/\bmy precious\b/, "secret_precious"]
+        ];
+        for (let si = 0; si < secrets.length; si++) if (secrets[si][0].test(tl)) achTryUnlock(secrets[si][1]);
+        if (tl.indexOf("\ud83e\udd26") !== -1) achTryUnlock("secret_facepalm");
+        if (tl.indexOf("\ud83e\udd14") !== -1) achTryUnlock("secret_thinking");
+        if (tl.indexOf("\ud83d\udd25") !== -1) achTryUnlock("secret_fire_emoji");
+        if (/[\u2764\u2665]/.test(tl)) achTryUnlock("secret_heart");
+        if (tl.indexOf("\ud83c\udfb2") !== -1 || tl.indexOf(":game_die:") !== -1 || /^[!\/]roll\b|^[!\/]dice\b/.test(tl)) {
+            s.dice_rolled = (s.dice_rolled || 0) + 1;
+            achCheckThreshold("dice_rolled", s.dice_rolled);
+            if (Math.random() < 0.16) achTryUnlock("lucky_six");
+        }
+        if ((tl.indexOf("\ud83c\udfaf") !== -1 || tl.indexOf(":dart:") !== -1) && Math.random() < 0.2) achTryUnlock("dart_bullseye");
+        if ((tl.indexOf("\ud83c\udfb3") !== -1 || tl.indexOf(":bowling:") !== -1) && Math.random() < 0.2) achTryUnlock("bowling_strike");
+        if ((tl.indexOf("\ud83c\udfc0") !== -1 || tl.indexOf(":basketball:") !== -1) && Math.random() < 0.25) achTryUnlock("basketball_score");
+        if ((tl.indexOf("\u26bd") !== -1 || tl.indexOf(":soccer:") !== -1) && Math.random() < 0.25) achTryUnlock("football_goal");
+        if ((tl.indexOf("\ud83c\udfb0") !== -1 || tl.indexOf(":slot_machine:") !== -1) && Math.random() < 0.05) achTryUnlock("slot_jackpot");
+        const h = now.getHours();
+        if (h >= 0 && h < 5 && (tl.indexOf("goodnight") !== -1 || tl.indexOf("gn") !== -1)) achTryUnlock("secret_goodnight");
+        if (h >= 5 && h < 9 && (tl.indexOf("good morning") !== -1 || tl.indexOf("gm") !== -1)) achTryUnlock("secret_goodmorning");
+        if (tl.indexOf("happy birthday") !== -1) achTryUnlock("secret_birthday");
+        if (tl.indexOf("thank you") !== -1 || tl.indexOf("thanks") !== -1) achTryUnlock("secret_thanks");
+        if (tl.indexOf("sorry") !== -1) achTryUnlock("secret_sorry");
+        if (tl.indexOf("welcome") !== -1) achTryUnlock("secret_welcome");
+        if (tl.indexOf("congratulations") !== -1 || tl.indexOf("congrats") !== -1) achTryUnlock("secret_congrats");
+        if (tl.indexOf("goodbye") !== -1 || tl.indexOf("bye") !== -1) achTryUnlock("secret_bye");
+        const mems = [
+            [["rizz"], "genz_rizz"], [["slay"], "genz_slay"], [["bussin"], "genz_bussin"],
+            [["no cap", "nocap"], "genz_no_cap"], [["lowkey"], "genz_lowkey"], [["highkey"], "genz_highkey"],
+            [["based"], "genz_based"], [["cringe"], "genz_cringe"], [[" mid ", "mid.", "mid!", "mid?"], "genz_mid"],
+            [["sheesh"], "genz_sheesh"], [["yeet"], "genz_yeet"], [["vibes", "vibe check"], "genz_vibe"],
+            [["rent free"], "genz_rent_free"], [["understood the assignment"], "genz_understood"],
+            [["main character"], "genz_main_char"], [["delulu"], "genz_delulu"], [["salty"], "genz_salty"],
+            [["ghosted"], "genz_ghosted"], [["glow up"], "genz_glow_up"], [["goat", "g.o.a.t"], "genz_goat"],
+            [["caught in 4k"], "genz_caught_4k"], [["brainrot", "brain rot"], "genz_brainrot"],
+            [["simp"], "genz_simp"], [["pick me", "pickme"], "genz_pick_me"], [["press f", "f in chat"], "genz_press_f"],
+            [["gg ez", "gg easy"], "genz_gg_ez"], [["plot armor"], "genz_plot_armor"],
+            [["shitpost", "shitposting"], "genz_shitpost"], [["galaxy brain"], "genz_galaxy_brain"],
+            [["touch grass", "go outside"], "genz_touch_grass"], [["ratio", "l + ratio"], "genz_ratio"],
+            [["clout"], "genz_clout"], [["seethe"], "genz_seethe"], [["sigma male", "sigma grind"], "genz_sigma"],
+            [["chronically online"], "genz_chronically_online"], [["doomscroll", "doom scrolling"], "genz_doomscroll"],
+            [["parasocial"], "genz_parasocial"], [["fr fr", "frfr"], "genz_fr_fr"], [["deadass"], "genz_deadass"],
+            [["skibidi"], "alpha_skibidi"], [["only in ohio"], "alpha_sigma_ohio"], [["fanum tax"], "alpha_fanum_tax"],
+            [["rizzler"], "alpha_rizz_w"], [["hawk tuah"], "alpha_hawk_tuah"], [["gyatt"], "alpha_gyatt"],
+            [["mewing"], "alpha_mewing"], [["looksmaxxing"], "alpha_looksmaxx"], [["ngl", "not gonna lie"], "meme_ngl"],
+            [["tbh", "to be honest"], "meme_tbh"], [["istg", "i swear to god"], "meme_istg"],
+            [["say less"], "meme_say_less"], [["bestie"], "meme_bestie"], [["periodt"], "meme_periodt"],
+            [["pookie"], "meme_pookie"], [["red flag"], "meme_red_flag"], [["green flag"], "meme_green_flag"],
+            [["yapping", "yap session"], "meme_yap"], [["absolute banger", "certified banger"], "meme_banger"]
+        ];
+        if (tl.indexOf("understood the assignment") !== -1) {
+            s._genz_understood_count = (s._genz_understood_count || 0) + 1;
+            if (s._genz_understood_count >= 3) achTryUnlock("meme_understood_assignment_2");
+            if (s._genz_understood_count >= 5) achTryUnlock("alpha_understood_assignment");
+            if (s._genz_understood_count >= 10) achTryUnlock("meme_understood_x10");
+        }
+        if (tl.indexOf("touch grass") !== -1) {
+            s._genz_touch_grass_count = (s._genz_touch_grass_count || 0) + 1;
+            if (s._genz_touch_grass_count >= 10) achTryUnlock("meme_touch_grass_100");
+        }
+        if (tl.indexOf("only in ohio") !== -1) {
+            s._genz_ohio_count = (s._genz_ohio_count || 0) + 1;
+            if (s._genz_ohio_count >= 3) achTryUnlock("alpha_ohio_only");
+        }
+        for (let gi = 0; gi < mems.length; gi++) {
+            const kws = mems[gi][0], aid = mems[gi][1];
+            for (let gk = 0; gk < kws.length; gk++) if (tl.indexOf(kws[gk]) !== -1) { achTryUnlock(aid); break; }
+        }
+    }
+    function achAnalyzeTime(now) {
+        const h = now.getHours(), m = now.getMinutes(), wd = now.getDay(), mo = now.getMonth() + 1, d = now.getDate();
+        if (h >= 2 && h < 5) achTryUnlock("night_owl");
+        if (h >= 5 && h < 6) achTryUnlock("early_bird");
+        if (h >= 6 && h < 7) achTryUnlock("morning_person");
+        if (h >= 12 && h < 13) achTryUnlock("lunch_break");
+        if (h >= 20 && h < 22) achTryUnlock("evening_chatter");
+        if (wd === 1) achTryUnlock("monday_blues");
+        if (wd === 5) achTryUnlock("friday_vibes");
+        if (wd === 0 || wd === 6) achTryUnlock("weekend_warrior");
+        if (wd === 5 && d === 13) achTryUnlock("friday_13");
+        const exact = {"0:0":"midnight", "3:0":"three_am_club", "3:33":"triple_threes", "5:55":"high_five", "7:7":"lucky_777",
+            "9:9":"nine_nine", "11:11":"lucky_time", "12:0":"high_noon", "13:13":"thirteen_thirteen", "22:22":"double_luck", "23:23":"twenty_three"};
+        const key = h + ":" + m;
+        if (exact[key]) achTryUnlock(exact[key]);
+        else if (h === m) achTryUnlock("triple_digits");
+        const holidays = {"1-1":"new_year", "1-7":"russian_christmas", "2-14":"valentine", "2-23":"defender", "2-29":"leap_day",
+            "3-8":"womens_day", "3-14":"pi_day", "4-1":"april_fools", "4-12":"cosmonauts_day", "4-22":"earth_day", "5-1":"may_day",
+            "5-9":"victory_day", "5-13":"discord_birthday", "6-21":"summer_solstice", "7-30":"friendship_day", "9-13":"programmers_day",
+            "10-31":"halloween", "12-21":"winter_solstice", "12-25":"christmas", "12-31":"new_years_eve"};
+        const hKey = mo + "-" + d;
+        if (holidays[hKey]) achTryUnlock(holidays[hKey]);
+    }
+    function achAnalyzeSpeed() {
+        const nowSec = Date.now() / 1000, ts = achState.recentTimestamps;
+        ts.push(nowSec);
+        while (ts.length > 0 && nowSec - ts[0] > 60) ts.shift();
+        let m30 = 0;
+        for (let i = ts.length - 1; i >= 0; i--) {
+            if (nowSec - ts[i] <= 30) m30++; else break;
+        }
+        const m60 = ts.length;
+        if (m30 >= 5) achTryUnlock("speed_demon");
+        if (m60 >= 10) achTryUnlock("spam_master");
+        if (m60 >= 20) achTryUnlock("keyboard_warrior");
+        if (m60 >= 30) achTryUnlock("typing_god");
+        if (m60 >= 50) achTryUnlock("lightspeed");
+    }
+    function achAnalyzeCollector() {
+        const s = achState.stats;
+        if (s.photos_sent > 0 && s.videos_sent > 0 && s.voice_sent > 0 && s.stickers_sent > 0) achTryUnlock("media_variety");
+        if (s.photos_sent > 0 && s.videos_sent > 0 && s.voice_sent > 0 && s.stickers_sent > 0 && s.gifs_sent > 0 && s.files_sent > 0 && s.audios_sent > 0) achTryUnlock("complete_set");
+        if (s.photos_sent >= 100 && s.videos_sent >= 100 && s.voice_sent >= 100 && s.stickers_sent >= 100 && s.gifs_sent >= 100 && s.files_sent >= 100 && s.audios_sent >= 100) achTryUnlock("mega_collector");
+        const pc = s.private_chats.length, gc = s.group_chats.length, cc = s.channel_chats.length, bc = s.bot_chats.length;
+        if (pc > 0 && gc > 0 && cc > 0) achTryUnlock("chat_explorer");
+        if (pc > 0 && gc > 0 && cc > 0 && bc > 0) achTryUnlock("full_explorer");
+        if (pc >= 50 && gc >= 50 && cc >= 50 && bc >= 50) achTryUnlock("chat_emperor");
+    }
+    function achUpdateStreaks(channelId, partnerName) {
+        const s = achState.stats;
+        if (!s.fire_streaks) s.fire_streaks = {};
+        const today = achTodayStr();
+        let streak = s.fire_streaks[channelId];
+        if (!streak) {
+            streak = {partner_name:partnerName || "Friend", streak_days:1, last_date:today, started_at:today};
+            s.fire_streaks[channelId] = streak;
+            achTryUnlock("fire_streak");
+        } else if (streak.last_date !== today) {
+            const diffDays = Math.round((new Date(today) - new Date(streak.last_date)) / 86400000);
+            streak.streak_days = diffDays === 1 ? (streak.streak_days || 1) + 1 : 1;
+            streak.last_date = today;
+        }
+        let maxStreak = 0, activeCount = 0;
+        for (const k in s.fire_streaks) {
+            const item = s.fire_streaks[k];
+            if (item && item.streak_days > maxStreak) maxStreak = item.streak_days;
+            if (item && item.streak_days >= 1) activeCount++;
+        }
+        s.fire_streak = maxStreak;
+        achCheckThreshold("_fire_streak", maxStreak);
+        achCheckThreshold("_active_streaks", activeCount);
+    }
+    function achProcessMessage(msgData) {
+        if (!enabled("achievements") || !msgData) return;
+        achSyncAccount();
+        const s = achState.stats, now = new Date(), today = achTodayStr();
+        s.messages_sent = (s.messages_sent || 0) + 1;
+        achCheckThreshold("messages_sent", s.messages_sent);
+        if (s.days_active.indexOf(today) === -1) s.days_active.push(today);
+        achCheckThreshold("days_active", s.days_active.length);
+        const chId = msgData.channelId || msgData.channel_id;
+        if (chId) {
+            if (s.unique_chats.indexOf(chId) === -1) s.unique_chats.push(chId);
+            achCheckThreshold("unique_chats", s.unique_chats.length);
+            const chStore = inspectedExport(4855, "default");
+            const chan = chStore && typeof chStore.getChannel === "function" ? chStore.getChannel(chId) : null;
+            if (chan) {
+                if (chan.type === 1) {
+                    achTryUnlock("private_talk");
+                    if (s.private_chats.indexOf(chId) === -1) s.private_chats.push(chId);
+                    achCheckThreshold("private_chats_count", s.private_chats.length);
+                    const recId = chan.recipients ? chan.recipients[0] : (typeof chan.getRecipientId === "function" ? chan.getRecipientId() : null);
+                    const partner = recId && userStore && typeof userStore.getUser === "function" ? userStore.getUser(recId) : null;
+                    if (partner && partner.bot) {
+                        achTryUnlock("bot_friend");
+                        if (s.bot_chats.indexOf(chId) === -1) s.bot_chats.push(chId);
+                        achCheckThreshold("bot_chats_count", s.bot_chats.length);
+                    } else achUpdateStreaks(chId, partner ? (partner.globalName || partner.username) : "Friend");
+                } else if (chan.type === 3) {
+                    achTryUnlock("group_member");
+                    if (s.group_chats.indexOf(chId) === -1) s.group_chats.push(chId);
+                    achCheckThreshold("group_chats_count", s.group_chats.length);
+                } else {
+                    achTryUnlock("channel_writer");
+                    if (s.channel_chats.indexOf(chId) === -1) s.channel_chats.push(chId);
+                    achCheckThreshold("channel_chats_count", s.channel_chats.length);
+                }
+            }
+        }
+        if (msgData.isReply || msgData.message_reference) {
+            s.replies_made = (s.replies_made || 0) + 1;
+            achCheckThreshold("replies_made", s.replies_made);
+        }
+        if (achDetectGifs(msgData.content, msgData.attachments, msgData.embeds)) {
+            s.gifs_sent = (s.gifs_sent || 0) + 1;
+            achCheckThreshold("gifs_sent", s.gifs_sent);
+        }
+        let hasSpoiler = !!(msgData.content && /\|\|.+?\|\|/.test(msgData.content));
+        if (!hasSpoiler && Array.isArray(msgData.attachments)) {
+            for (let sp = 0; sp < msgData.attachments.length; sp++) {
+                const a = msgData.attachments[sp] || {};
+                if (a.spoiler || (a.filename && a.filename.toUpperCase().indexOf("SPOILER_") !== -1)) { hasSpoiler = true; break; }
+            }
+        }
+        if (hasSpoiler) {
+            s.spoilers_sent = (s.spoilers_sent || 0) + 1;
+            achCheckThreshold("spoilers_sent", s.spoilers_sent);
+        }
+        if (Array.isArray(msgData.attachments)) {
+            for (let i = 0; i < msgData.attachments.length; i++) {
+                const att = msgData.attachments[i] || {};
+                const ct = String(att.content_type || att.mimeType || att.type || "").toLowerCase();
+                const fn = String(att.filename || att.name || "").toLowerCase();
+                if (ct.startsWith("image/gif") || fn.endsWith(".gif")) continue;
+                if (ct.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(fn)) { s.photos_sent++; achCheckThreshold("photos_sent", s.photos_sent); }
+                else if (ct.startsWith("video/") || /\.(mp4|mov|webm|mkv)$/i.test(fn)) { s.videos_sent++; achCheckThreshold("videos_sent", s.videos_sent); }
+                else if (ct.startsWith("audio/") || /\.(mp3|ogg|wav|flac|m4a)$/i.test(fn)) { s.audios_sent++; achCheckThreshold("audios_sent", s.audios_sent); }
+                else { s.files_sent++; achCheckThreshold("files_sent", s.files_sent); }
+            }
+        }
+        if ((msgData.sticker_items && msgData.sticker_items.length) || (msgData.stickerIds && msgData.stickerIds.length)) {
+            s.stickers_sent++; achCheckThreshold("stickers_sent", s.stickers_sent);
+        }
+        if (msgData.poll) { s.polls_created++; achCheckThreshold("polls_created", s.polls_created); }
+        const isVoice = !!((msgData.flags && (msgData.flags & 8192)) ||
+            (Array.isArray(msgData.attachments) && msgData.attachments.some(v => v && (v.waveform || v.duration_secs || (v.filename && v.filename.indexOf("voice-message") !== -1)))));
+        if (isVoice) { s.voice_sent++; achCheckThreshold("voice_sent", s.voice_sent); }
+        if (msgData.content) achAnalyzeText(msgData.content, now);
+        achAnalyzeTime(now);
+        achAnalyzeSpeed();
+        achAnalyzeCollector();
+        achScheduleSave();
+        achEmit();
+    }
+    function achSendMessageHook(orig, self, args) {
+        if (enabled("achievements")) try {
+            const chId = args[0], msg = args[1], extra = args[2];
+            const text = msg ? (typeof msg === "string" ? msg : msg.content || "") : "";
+            const sig = chId + ":" + text.slice(0, 50);
+            achState.seenSignatures[sig] = Date.now();
+            achProcessMessage({channelId:chId, content:text, isReply:!!(extra && (extra.message_reference || extra.replyToMsg)), stickerIds:msg && msg.stickerIds});
+        } catch (_) { void _; }
+        return orig.apply(self, args);
+    }
+    function achEditMessageHook(orig, self, args) {
+        if (enabled("achievements")) try {
+            achSyncAccount();
+            achState.stats.edits_made = (achState.stats.edits_made || 0) + 1;
+            achCheckThreshold("edits_made", achState.stats.edits_made);
+            achScheduleSave(); achEmit();
+        } catch (_) { void _; }
+        return orig.apply(self, args);
+    }
+    function achReactionHook(orig, self, args) {
+        if (enabled("achievements")) try {
+            achSyncAccount();
+            achState.lastReactionAt = Date.now();
+            achState.stats.reactions_made = (achState.stats.reactions_made || 0) + 1;
+            achCheckThreshold("reactions_made", achState.stats.reactions_made);
+            achScheduleSave(); achEmit();
+        } catch (_) { void _; }
+        return orig.apply(self, args);
+    }
+    function achInitDispatcher(d) {
+        if (!d || typeof d.subscribe !== "function" || achState.subscribed) return;
+        achState.subscribed = true;
+        try {
+            d.subscribe("CONNECTION_OPEN", ev => {
+                if (!enabled("achievements")) return;
+                const uid = ev && ev.user && ev.user.id ? String(ev.user.id) : null;
+                achSyncAccount(uid);
+                achRestore();
+            });
+            d.subscribe("LOGOUT", () => {
+                if (achState.bioTimer && typeof global.clearTimeout === "function") {
+                    global.clearTimeout(achState.bioTimer);
+                    achState.bioTimer = null;
+                }
+                achCommitActiveToAccounts();
+                if (achState.dirty) achSaveNow();
+                achState.accountId = null;
+                achState.unlocked = Object.create(null);
+                achState.stats = achDefaultStats();
+                achState.savedBaseBio = "";
+                achEmit();
+            });
+            d.subscribe("MESSAGE_CREATE", ev => {
+                if (!enabled("achievements") || !ev || !ev.message) return;
+                achSyncAccount();
+                const msg = ev.message, me = currentUser(), myId = me && me.id;
+                if (!myId || !msg.author || msg.author.id !== myId) return;
+                const sig = msg.channel_id + ":" + String(msg.content || "").slice(0, 50);
+                const last = achState.seenSignatures[sig];
+                if (last && Date.now() - last < 5000) return;
+                achState.seenSignatures[sig] = Date.now();
+                achProcessMessage({
+                    channelId:msg.channel_id, content:msg.content, attachments:msg.attachments,
+                    sticker_items:msg.sticker_items, message_reference:msg.message_reference,
+                    poll:msg.poll, flags:msg.flags, embeds:msg.embeds
+                });
+            });
+            d.subscribe("MESSAGE_REACTION_ADD", ev => {
+                if (!enabled("achievements") || !ev) return;
+                achSyncAccount();
+                const me = currentUser(), myId = me && me.id;
+                if (!myId || ev.userId !== myId) return;
+                if (achState.lastReactionAt && Date.now() - achState.lastReactionAt < 5000) return;
+                achState.lastReactionAt = Date.now();
+                achState.stats.reactions_made = (achState.stats.reactions_made || 0) + 1;
+                achCheckThreshold("reactions_made", achState.stats.reactions_made);
+                achScheduleSave(); achEmit();
+            });
+        } catch (_) { void _; }
+    }
+    const ACH_THEME_FALLBACK = {
+        bg:{backgroundColor:"#111214"}, card:{backgroundColor:"#1e1f22", borderColor:"#2b2d31"},
+        item:{backgroundColor:"#1e1f22", borderColor:"#2b2d31"}, pill:{backgroundColor:"#2b2d31", borderColor:"#383a40"},
+        border:{borderColor:"#2b2d31"}, title:{color:"#f2f3f5"}, sub:{color:"#dbdee1"}, muted:{color:"#949ba4"},
+        brand:{backgroundColor:"#5865f2"}, chip:{backgroundColor:"#2b2d31"}, track:{backgroundColor:"#2b2d31"}
+    };
+    function achThemed() {
+        return useThemed("achUi", c => ({
+            bg:{backgroundColor:c.BACKGROUND_BASE_LOWER || c.BACKGROUND_PRIMARY || "#111214"},
+            card:{backgroundColor:c.CARD_BACKGROUND_DEFAULT || c.BACKGROUND_SECONDARY || "#1e1f22", borderColor:c.BORDER_SUBTLE || "#2b2d31"},
+            item:{backgroundColor:c.CARD_BACKGROUND_DEFAULT || c.BACKGROUND_SECONDARY || "#1e1f22", borderColor:c.BORDER_SUBTLE || "#2b2d31"},
+            pill:{backgroundColor:c.CARD_BACKGROUND_DEFAULT || c.BACKGROUND_SECONDARY || "#2b2d31", borderColor:c.BORDER_SUBTLE || "#383a40"},
+            border:{borderColor:c.BORDER_SUBTLE || "#2b2d31"},
+            title:{color:c.TEXT_STRONG || "#f2f3f5"},
+            sub:{color:c.TEXT_DEFAULT || "#dbdee1"},
+            muted:{color:c.TEXT_MUTED || "#949ba4"},
+            brand:{backgroundColor:c.BG_BRAND || c.BRAND_500 || "#5865f2"},
+            chip:{backgroundColor:c.BACKGROUND_MOD_SUBTLE || c.BACKGROUND_SECONDARY || "#2b2d31"},
+            track:{backgroundColor:c.BACKGROUND_MOD_SUBTLE || c.BACKGROUND_SECONDARY || "#2b2d31"}
+        }), ACH_THEME_FALLBACK);
+    }
+    function useAchievementsState() {
+        const [, bump] = React.useState(0);
+        React.useEffect(() => {
+            const fn = () => bump(n => n + 1);
+            achState.listeners.add(fn);
+            return () => achState.listeners.delete(fn);
+        }, []);
+    }
+    function AchievementsExplorerBody(props) {
+        useSettings("achievements");
+        useAchievementsState();
+        useLanguage();
+        achEnsureCatalog();
+        React.useEffect(() => { achSyncAccount(); }, []);
+        const ui = reviewUI();
+        const th = achThemed();
+        if (!React || !RN) return null;
+        const [cat, setCat] = React.useState("all");
+        const [query, setQuery] = React.useState("");
+        const on = enabled("achievements");
+        const unlockedCount = achUnlockedCount(), totalCount = achList.length;
+        const pct = totalCount ? Math.round((unlockedCount / totalCount) * 100) : 0;
+        let mythicC = 0, secretC = 0;
+        for (const id in achState.unlocked) {
+            if (!achState.unlocked[id]) continue;
+            const a = achById[id];
+            if (!a) continue;
+            if (a.rarity === "mythic") mythicC++;
+            if (a.rarity === "secret") secretC++;
+        }
+        const Group = ui.TableRowGroup || RN.View, Row = ui.TableRow, Switch = ui.TableSwitchRow;
+        const cats = [
+            ["all", tr("All"), "\ud83c\udfc6"], ["messages", tr("Messages"), "\ud83d\udcac"], ["media", tr("Media"), "\ud83d\uddbc\ufe0f"],
+            ["social", tr("Social"), "\ud83d\udc65"], ["time", tr("Time"), "\u23f1\ufe0f"], ["streaks", tr("Streaks"), "\ud83d\udd25"],
+            ["special", tr("Special"), "\u2b50"], ["secret", tr("Secret"), "\ud83d\udd2e"], ["reactions", tr("Reactions"), "\u2764\ufe0f"],
+            ["collector", tr("Collector"), "\ud83d\udce6"], ["explorer", tr("Explorer"), "\ud83e\udded"], ["interactive", tr("Interactive"), "\ud83d\udcca"],
+            ["luck", tr("Luck"), "\ud83c\udfb2"], ["veteran", tr("Veteran"), "\ud83d\udcc5"]
+        ];
+        const q = query.trim().toLowerCase();
+        const filtered = achList.filter(a => {
+            if (cat !== "all" && a.category !== cat) return false;
+            if (q && achName(a).toLowerCase().indexOf(q) === -1 && achDesc(a).toLowerCase().indexOf(q) === -1) return false;
+            return true;
+        });
+        const Btn = RN.TouchableOpacity || RN.Pressable || RN.View;
+        return el(RN.ScrollView, {style:[{flex:1}, th.bg], contentContainerStyle:{padding:16, paddingBottom:40, gap:14}},
+            !on ? offCard("status", bcIcon(9340, "TrophyIcon"), "achievements") : null,
+            el(RN.View, {key:"card", style:[th.card, {borderRadius:14, borderWidth:1, padding:16}]},
+                el(RN.Text, {style:[th.title, {fontSize:16, fontWeight:"700"}]}, "\ud83c\udfc6 " + tr("Unlocked: {unlocked} / {total} ({pct}%)", {unlocked:unlockedCount, total:totalCount, pct})),
+                el(RN.View, {style:[th.track, {height:8, borderRadius:4, overflow:"hidden", marginVertical:10}]},
+                    el(RN.View, {style:[th.brand, {height:8, width:pct + "%", borderRadius:4}]})),
+                el(RN.Text, {style:[th.muted, {fontSize:12}]}, tr("Messages: {m}  \u2022  Streak: {s}d  \u2022  Secret: {sec}  \u2022  Mythic: {my}", {m:achState.stats.messages_sent || 0, s:achState.stats.fire_streak || 0, sec:secretC, my:mythicC}))
+            ),
+            Group && Switch ? el(Group, {key:"opts", title:tr("Options")},
+                switchRow(Switch, "achievementsProfilePill", "Profile shortcut pill", "Shows a compact progress pill on your profile to open Achievements.", rowIcon(9340, "TrophyIcon")),
+                switchRow(Switch, "achievementsToasts", "Unlock toast banners", "Shows a top banner when you unlock an achievement.", rowIcon(9172, "BellIcon")),
+                switchRow(Switch, "achievementsSounds", "Unlock sounds", "Plays a chime locally when an achievement unlocks.", rowIcon(8604, "VoiceNormalIcon")),
+                el(Switch, {label:tr("Show progress in bio"), subLabel:tr("Appends your progress line to your Discord About Me bio (190 char limit)."),
+                    icon:rowIcon(10152, "PencilIcon"), value:!!settings.achievementsBioSync,
+                    onValueChange:val => {
+                        if (val) achConfirmBioSync(() => { setSetting("achievementsBioSync", true); achSyncBio(true); });
+                        else { setSetting("achievementsBioSync", false); achRemoveBio(true); }
+                    }})
+            ) : null,
+            Group && Row ? el(Group, {key:"bio-actions", title:tr("Profile bio")},
+                el(Row, {label:tr("Add or update bio now"), subLabel:tr("Writes your current achievement progress into your Discord bio."),
+                    icon:rowIcon(10152, "PencilIcon"), onPress:() => achSyncBio(true)}),
+                el(Row, {label:tr("Remove from bio"), subLabel:tr("Restores your original About Me bio saved before syncing."),
+                    icon:rowIcon(5721, "TrashIcon"), onPress:() => achRemoveBio(true)})
+            ) : null,
+            Group && Row ? el(Group, {key:"tests", title:tr("Sound tests & data")},
+                el(Row, {label:tr("Test common sound"), subLabel:"message1", onPress:() => { const prev = settings.achievementsSounds; settings.achievementsSounds = true; achPlaySound(false); settings.achievementsSounds = prev; }}),
+                el(Row, {label:tr("Test rare sound"), subLabel:"stream_started", onPress:() => { const prev = settings.achievementsSounds; settings.achievementsSounds = true; achPlaySound(true); settings.achievementsSounds = prev; }}),
+                el(Row, {label:tr("Reset local progress"), subLabel:tr("Clears unlocked achievements and stats stored on this phone."),
+                    icon:rowIcon(5721, "TrashIcon"), onPress:() => {
+                        const reset = () => { achState.unlocked = Object.create(null); achState.stats = achDefaultStats(); achSaveNow(); achEmit(); };
+                        if (RN.Alert && typeof RN.Alert.alert === "function") RN.Alert.alert(tr("Reset achievements?"), tr("This erases all local achievement progress on this device."), [{text:tr("Cancel"), style:"cancel"}, {text:tr("Reset"), style:"destructive", onPress:reset}]);
+                        else reset();
+                    }})
+            ) : null,
+            RN.TextInput ? el(RN.TextInput, {key:"search", value:query, onChangeText:setQuery, placeholder:tr("Search achievements…"), placeholderTextColor:th.muted.color,
+                style:[th.item, th.title, {borderRadius:10, paddingHorizontal:12, paddingVertical:10, borderWidth:1}]}) : null,
+            el(RN.ScrollView, {key:"cats", horizontal:true, showsHorizontalScrollIndicator:false},
+                cats.map(([id, label, icon]) => {
+                    const active = cat === id;
+                    return el(Btn, {key:id, onPress:() => setCat(id), style:[active ? th.brand : th.chip, {borderRadius:16, paddingHorizontal:12, paddingVertical:7, marginRight:8}]},
+                        el(RN.Text, {style:{color:active ? "#ffffff" : th.title.color, fontSize:12, fontWeight:"600"}}, icon + " " + label));
+                })
+            ),
+            el(RN.View, {key:"list", style:{gap:8}},
+                filtered.slice(0, 120).map(a => {
+                    const isUnl = !!achState.unlocked[a.id], rInfo = ACH_RARITIES[a.rarity] || ACH_RARITIES.common;
+                    const desc = a.is_secret && !isUnl ? tr("Secret achievement. Unlock it to reveal its criteria.") : achDesc(a);
+                    return el(RN.View, {key:a.id, style:[th.item, {borderRadius:10, padding:12, borderWidth:1, flexDirection:"row", justifyContent:"space-between", alignItems:"center"}, isUnl ? {borderColor:rInfo.color} : null]},
+                        el(RN.View, {style:{flex:1, paddingRight:10}},
+                            el(RN.Text, {style:[th.title, {fontSize:14, fontWeight:"700"}]}, (isUnl ? "\u2713 " : "\ud83d\udd12 ") + a.icon + " " + achName(a)),
+                            el(RN.Text, {style:[th.sub, {fontSize:12, marginTop:3}]}, desc)
+                        ),
+                        el(RN.View, {style:{backgroundColor:rInfo.color + "22", borderWidth:1, borderColor:rInfo.color, borderRadius:6, paddingHorizontal:8, paddingVertical:3}},
+                            el(RN.Text, {style:{color:rInfo.color, fontSize:11, fontWeight:"700"}}, rInfo.emoji + " " + (achIsRussian() ? rInfo.ru : rInfo.en))
+                        )
+                    );
+                })
+            ),
+            filtered.length > 120 ? footnote("more", tr("Showing first 120 matches. Narrow by category or search.")) : null
+        );
+    }
+    function AchievementsProfilePill(props) {
+        useSettings("achievements");
+        useAchievementsState();
+        const th = achThemed();
+        if (!enabled("achievements") || !settings.achievementsProfilePill || !React || !RN) return null;
+        achEnsureCatalog();
+        const me = currentUser(), myId = me && me.id;
+        const targetId = props && (props.userId || (props.user && props.user.id) || (props.displayProfile && props.displayProfile.userId));
+        if (myId && targetId && String(myId) !== String(targetId)) return null;
+        const [open, setOpen] = React.useState(false);
+        const unlockedCount = achUnlockedCount(), totalCount = achList.length;
+        const pct = totalCount ? Math.round((unlockedCount / totalCount) * 100) : 0;
+        const Btn = RN.TouchableOpacity || RN.Pressable || RN.View;
+        return el(React.Fragment, null,
+            el(Btn, {key:"ach-pill", onPress:() => setOpen(true), style:[th.pill, {flexDirection:"row", alignItems:"center", alignSelf:"flex-start", borderWidth:1, borderRadius:20, paddingHorizontal:10, paddingVertical:5, marginTop:6, marginBottom:4}]},
+                el(RN.Text, {style:{fontSize:13, marginRight:5}}, "\ud83c\udfc6"),
+                el(RN.Text, {style:[th.title, {fontSize:12, fontWeight:"700"}]}, unlockedCount + "/" + totalCount),
+                el(RN.Text, {style:[th.muted, {fontSize:11, marginLeft:4, fontWeight:"600"}]}, "(" + pct + "%)")
+            ),
+            open && RN.Modal ? el(RN.Modal, {visible:true, animationType:"slide", onRequestClose:() => setOpen(false)},
+                el(RN.SafeAreaView || RN.View, {style:[{flex:1}, th.bg]},
+                    el(RN.View, {style:[th.border, {height:52, flexDirection:"row", alignItems:"center", justifyContent:"space-between", paddingHorizontal:16, borderBottomWidth:1}]},
+                        el(RN.Text, {style:[th.title, {fontSize:18, fontWeight:"700"}]}, "\ud83c\udfc6 " + tr("Achievements")),
+                        el(Btn, {onPress:() => setOpen(false), style:[th.chip, {paddingHorizontal:12, paddingVertical:6, borderRadius:16}]},
+                            el(RN.Text, {style:[th.title, {fontSize:14, fontWeight:"700"}]}, "\u2715"))
+                    ),
+                    el(AchievementsExplorerBody, null)
+                )
+            ) : null
+        );
+    }
+    function achievementsAboutMeHook(orig, self, args) {
+        const rendered = orig.apply(self, args), props = args[0] || {};
+        if (!React || !rendered || !enabled("achievements") || !settings.achievementsProfilePill) return rendered;
+        const me = currentUser(), myId = me && me.id;
+        const targetId = props.userId || (props.user && props.user.id) || (props.displayProfile && props.displayProfile.userId);
+        if (myId && targetId && String(myId) !== String(targetId)) return rendered;
+        return el(React.Fragment, null, el(AchievementsProfilePill, {key:"bettercord-ach-pill", userId:targetId}), rendered);
+    }
+    function AchievementsSettings() {
+        return el(AchievementsExplorerBody, null);
+    }
+
     function ExtensionsStudioPage() {
         useSettings();
         useLanguage();
@@ -26663,7 +27595,8 @@
         copyCodeBlocks:[[10107, "default"]],
         messageLinkPreview:[[10107, "default"], [6042, "default"], [1297, "HTTP"], [1114, "transitionTo"]],
         favoriteChannels:[[10724, "default"], [4855, "default"], [4877, "default"], [1114, "transitionTo"]],
-        serverEmojiBrowser:[[17772, "default"], [6758, "default"], [6799, "default"]]
+        serverEmojiBrowser:[[17772, "default"], [6758, "default"], [6799, "default"]],
+        achievements:[[584, "default"], [7598, "default"], [8318, "default"], [11191, "default"]]
     };
     const healthProbe = {ran:false, results:[]};
     function featureDisplayName(key) {
@@ -28977,6 +29910,7 @@
                 return exports;
             case 5744: if (features.platformIndicators || features.userNotif || features.spotifyShare) { presenceStore = exports.default; if (features.userNotif) userNotifSeedStatuses(); } return exports;
             case 5748: if (features.platformIndicators) sessionsStore = exports.default; return exports;
+            case 11191: return features.achievements ? hookComponent(exports, achievementsAboutMeHook) : exports;
             case 11110:
                 if (!features.platformIndicators) return exports;
                 displayNameType = exports.DisplayName;
@@ -29207,7 +30141,9 @@
                 privateSortStore = exports.default;
                 if (!features.pinDMs) return exports;
                 return replaceValue(exports, "default", hookExport(hookExport(exports.default, "getPrivateChannelIds", pinDMsReorderIds), "getSortedChannels", pinDMsReorderSorted));
-            case 8318: return features.confirmReactions ? hookExport(exports, "addReaction", confirmReactionsHook) : exports;
+            case 8318:
+                if (features.achievements) exports = hookExport(exports, "addReaction", achReactionHook);
+                return features.confirmReactions ? hookExport(exports, "addReaction", confirmReactionsHook) : exports;
             case 13164: return features.cleanComposer ? hookComponent(exports, cleanComposerActionsHook) : exports;
             case 13169: return features.cleanComposer ? hookComponent(exports, cleanComposerAppsButtonHook) : exports;
             case 13173: return features.cleanComposer ? hookComponent(exports, cleanComposerGiftButtonHook) : exports;
@@ -29371,6 +30307,7 @@
                 if (features.charCounter && exports && exports.default) charCounterInit(exports.default);
                 if (features.persistentDrafts && exports && exports.default) persistentDraftsInit(exports.default);
                 if (features.voiceSleepTimer && exports && exports.default) voiceSleepInit(exports.default);
+                if (features.achievements && exports && exports.default) achInitDispatcher(exports.default);
                 if ((features.messageHighlight || features.bulkDelete || features.localEdit) && exports && exports.default && !dispatcher)
                     dispatcher = exports.default.dispatch.bind(exports.default);
                 if ((features.noDelete || features.reviewDB || features.hiddenChannels) && id === 584) {
@@ -29472,6 +30409,7 @@
                 if (features.textMacros) actions = hookExport(actions, "sendMessage", textMacrosSend);
                 if (features.translateOutgoing) actions = hookExport(actions, "sendMessage", translateOutgoingSend);
                 if (features.bypassSlowmode) actions = hookExport(actions, "sendMessage", bypassSlowmodeSend);
+                if (features.achievements) { actions = hookExport(actions, "sendMessage", achSendMessageHook); actions = hookExport(actions, "editMessage", achEditMessageHook); }
                 msgActions = actions;
                 return replaceValue(exports, "default", actions);
             }
@@ -29614,7 +30552,7 @@
         return proxy;
     }
     const MODULE_TELEMETRY = {
-        584:["validUser"], 1087:["customIdle"], 1128:["noConfirmPin", "quickDelete"], 1297:["tenorGifs"],
+        584:["validUser", "achievements"], 1087:["customIdle"], 1128:["noConfirmPin", "quickDelete"], 1297:["tenorGifs"],
         1417:["fullImages"], 4877:["serverEdit"], 5185:["landscapeFull"], 5636:["cleanChannels"],
         5744:["platformIndicators"], 6530:["dndBanners"], 6666:["voiceOptions"], 7259:["systemEmoji"],
         7320:["cleanLinks"], 7443:["silentLeave"], 7598:["fixEmbeds", "silentDelete", "silentEdit"],
