@@ -1,9 +1,9 @@
 {
-  "created_at": "2026-11-29T06:56:40",
-  "description": "### \ud83d\udc1b Bug Fixes\n\n* **Discord - Pitch-black AMOLED theme:** Fixed Pitch-black AMOLED turning off after restarting Discord and accent color changes not applying immediately\n* **Discord - Custom themes:** Fixed built-in offline themes (`Catppuccin Mocha`, `Nord Frost`, `Tokyo Night`, `Rose Pine`, `Gruvbox Dark`, `Solarized Dark`) turning off after restarting Discord\n\n### \ud83d\udd27 Improvements\n\n* **Discord:** Organized all 154 patches into clear Morphe Manager sections (`Core & Branding`, `Chat & Messages`, `Voice & Media`, `Appearance & Themes`, `Servers & Profiles`, `Privacy`, and `Account Risk`) with curated Recommended defaults and all Account Risk patches off by default\n* **Discord - Custom branding:** Added a simple Side-by-side vs Replace stock Discord install mode selector and optional App name hint while keeping Custom branding off by default\n",
-  "download_url": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/download/v0.0.5/patches-0.0.5.mpp",
-  "page_url": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.5",
+  "created_at": "2026-12-02T00:41:48",
+  "description": "### \u2728 New Features\n\n* **Discord:** Add `Discord Achievements` patch with 430 local achievements, profile shortcut pill, unlock sounds and toasts, and optional About Me bio progress sync\n\n### \ud83d\udc1b Bug Fixes\n\n* **Discord - Hide Nitro and Shop upsells:** Fixed emoji picker crash when opening expressions with upsells hidden ([#8](https://github.com/Kevz-ozz/Bettercord-Patches/issues/8))\n* **Discord - Message highlights:** Fixed left gutter bar drawing across avatars instead of 2\u20138 dp ([#9](https://github.com/Kevz-ozz/Bettercord-Patches/issues/9))\n",
+  "download_url": "https://github.com/ilickft/Bettercord-Extras/releases/download/v0.0.6/patches-0.0.6.mpp",
+  "page_url": "https://github.com/ilickft/Bettercord-Extras/releases/tag/v0.0.6",
   "public_key": "hLEDBlbe+JmXlILa9MIx6xLppcf9u8Ck1BuWNA0ehlE=",
   "signature_download_url": "",
-  "version": "0.0.5"
+  "version": "0.0.6"
 }
