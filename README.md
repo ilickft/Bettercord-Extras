@@ -115,10 +115,15 @@ python3 scripts/verify_apk.py <discord.apkm>  # patches & verifies signed APK vi
 
 ---
 
+## Contributors
+
+- **[@ilickft](https://github.com/ilickft)** — Maintainer, Discord Achievements, and fork fixes
+
+---
+
 ## Credits
 
 - **[@Kevz-ozz](https://github.com/Kevz-ozz)** — Original creator of **[Bettercord-Patches](https://github.com/Kevz-ozz/Bettercord-Patches)** (all core patches, architecture, and runtime).
-- **[@ilickft](https://github.com/ilickft)** — Maintainer of this fork (**[Bettercord-Extras](https://github.com/ilickft/Bettercord-Extras)**).
 
 ---
 
